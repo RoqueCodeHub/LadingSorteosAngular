@@ -1,0 +1,106 @@
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Usuarios</h1>
+        <p class="page-subtitle">Gestión de cuentas y permisos del sistema</p>
+    </div>
+    <button class="btn-primary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nuevo Usuario
+    </button>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-chip">
+        <span class="stat-chip-label">Total</span>
+        <span class="stat-chip-value">{{ usuarios.length }}</span>
+    </div>
+    <div class="stat-chip stat-chip--success">
+        <span class="stat-chip-label">Activos</span>
+        <span class="stat-chip-value">{{ totalActivos }}</span>
+    </div>
+    <div class="stat-chip stat-chip--danger">
+        <span class="stat-chip-label">Inactivos</span>
+        <span class="stat-chip-value">{{ totalInactivos }}</span>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="search-bar">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+    <input type="text" placeholder="Buscar por nombre, email o rol..." (input)="onBuscar($event)" />
+</div>
+
+<!-- Table -->
+<div class="table-card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Usuario</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Registrado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (u of usuariosFiltrados; track u.id) {
+                <tr>
+                    <td class="td-id">{{ u.id }}</td>
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-cell-avatar">{{ u.nombre.charAt(0).toUpperCase() }}</div>
+                            <span>{{ u.nombre }}</span>
+                        </div>
+                    </td>
+                    <td class="td-email">{{ u.email }}</td>
+                    <td>
+                        <span class="badge"
+                            [class.badge--admin]="u.rol === 'Admin'"
+                            [class.badge--operador]="u.rol === 'Operador'"
+                            [class.badge--visor]="u.rol === 'Visor'">
+                            {{ u.rol }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge" [class.badge--activo]="u.activo" [class.badge--inactivo]="!u.activo">
+                            {{ u.activo ? '● Activo' : '○ Inactivo' }}
+                        </span>
+                    </td>
+                    <td class="td-date">{{ u.created_at | date:'dd/MM/yyyy' }}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn action-btn--edit" title="Editar">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </button>
+                            <button class="action-btn action-btn--delete" title="Eliminar">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+                @empty {
+                <tr>
+                    <td colspan="7" class="td-empty">No se encontraron usuarios</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

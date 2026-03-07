@@ -1,0 +1,84 @@
+<!-- Top Header -->
+<header class="dash-header">
+    <div class="header-left">
+        <p class="greeting-text">{{ greeting }},</p>
+        <h1 class="user-name">{{ user?.nombre ?? 'Administrador' }}</h1>
+    </div>
+    <div class="header-right">
+        <div class="clock-badge">
+            <svg class="clock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {{ currentTime() | date:'HH:mm:ss' }}
+        </div>
+        <div class="user-avatar">
+            {{ (user?.nombre ?? 'A').charAt(0).toUpperCase() }}
+        </div>
+    </div>
+</header>
+
+<!-- Stats Grid -->
+<section class="stats-grid">
+    @for (stat of stats; track stat.label) {
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-label">{{ stat.label }}</span>
+            <span class="stat-trend">{{ stat.trend }}</span>
+        </div>
+        <div class="stat-value" [style.color]="stat.color">{{ stat.value }}</div>
+        <div class="stat-bar">
+            <div class="stat-bar-fill" [style.background]="stat.color"></div>
+        </div>
+    </div>
+    }
+</section>
+
+<!-- Content Grid -->
+<section class="content-grid">
+
+    <!-- Recent Activity -->
+    <div class="card">
+        <h2 class="card-title">Actividad Reciente</h2>
+        <div class="activity-list">
+            @for (item of recentActivity; track item.action) {
+            <div class="activity-item">
+                <div class="activity-dot" [class]="'dot-' + item.type"></div>
+                <div class="activity-info">
+                    <p class="activity-action">{{ item.action }}</p>
+                    <p class="activity-meta">{{ item.user }} · {{ item.time }}</p>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- User Info Card -->
+    <div class="card">
+        <h2 class="card-title">Información de Cuenta</h2>
+        <div class="user-info-block">
+            <div class="user-info-avatar">
+                {{ (user?.nombre ?? 'A').charAt(0).toUpperCase() }}
+            </div>
+            <div class="user-info-details">
+                <p class="info-name">{{ user?.nombre }}</p>
+                <p class="info-email">{{ user?.email }}</p>
+                <div class="info-badge" [class.badge-active]="user?.activo"
+                    [class.badge-inactive]="!user?.activo">
+                    {{ user?.activo ? '● Cuenta activa' : '○ Cuenta inactiva' }}
+                </div>
+            </div>
+        </div>
+        <div class="info-meta">
+            <div class="info-meta-item">
+                <span class="meta-label">ID de usuario</span>
+                <span class="meta-value">#{{ user?.id }}</span>
+            </div>
+            <div class="info-meta-item">
+                <span class="meta-label">Miembro desde</span>
+                <span class="meta-value">{{ user?.created_at | date:'dd/MM/yyyy' }}</span>
+            </div>
+        </div>
+    </div>
+
+</section>

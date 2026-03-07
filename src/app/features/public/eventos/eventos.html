@@ -1,0 +1,120 @@
+<section class="eventos-section">
+
+    <!-- ── Encabezado ── -->
+    <div class="eventos-header">
+        <div class="eventos-tag">
+            <span class="tag-dot"></span>
+            <span>SORTEOS DISPONIBLES</span>
+        </div>
+        <h2 class="eventos-title">
+            Nuestros <span class="eventos-title-accent">Eventos</span>
+        </h2>
+        <p class="eventos-subtitle">
+            Elige tu sorteo favorito, compra tus tickets y participa por increíbles premios.
+        </p>
+    </div>
+
+    <!-- ── Grid de cards ── -->
+    <div class="eventos-grid">
+
+        @for (evento of eventos; track trackById($index, evento)) {
+        <article class="evento-card" [class]="'card--' + evento.estado">
+
+            <!-- Imagen con overlays -->
+            <div class="card-image-wrap">
+                <img [src]="evento.imagen" [alt]="evento.titulo" class="card-image" loading="lazy" />
+                <div class="card-image-overlay"></div>
+
+                <!-- Badge de estado -->
+                <div class="card-badge" [class]="'badge--' + evento.estado">
+                    @if (evento.estado === 'activo') {
+                        <span class="badge-dot"></span> Activo
+                    } @else if (evento.estado === 'agotado') {
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                        Agotado
+                    } @else {
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+                        </svg>
+                        Próximo
+                    }
+                </div>
+
+                <!-- Categoría -->
+                <div class="card-category">{{ evento.categoria }}</div>
+            </div>
+
+            <!-- Contenido -->
+            <div class="card-body">
+
+                <!-- Fecha -->
+                <div class="card-date">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    {{ evento.fecha }}
+                </div>
+
+                <!-- Título -->
+                <h3 class="card-title">{{ evento.titulo }}</h3>
+
+                <!-- Barra de progreso de tickets -->
+                <div class="card-progress">
+                    <div class="progress-info">
+                        <span class="progress-label">Tickets vendidos</span>
+                        <span class="progress-pct">{{ porcentaje(evento) }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" [style.width.%]="porcentaje(evento)"></div>
+                    </div>
+                    <div class="progress-stock">
+                        <span>{{ evento.ticketsDisponibles.toLocaleString() }} disponibles</span>
+                        <span>de {{ evento.ticketsTotal.toLocaleString() }}</span>
+                    </div>
+                </div>
+
+                <!-- Footer: precio + botón -->
+                <div class="card-footer">
+                    <div class="card-price">
+                        <span class="price-label">Desde</span>
+                        <span class="price-value">S/ {{ evento.precioTicket }}</span>
+                        <span class="price-unit">/ ticket</span>
+                    </div>
+
+                    <button class="card-cta" [disabled]="evento.estado === 'agotado'"
+                        [class.cta--disabled]="evento.estado === 'agotado'">
+                        @if (evento.estado === 'agotado') {
+                            Sin tickets
+                        } @else if (evento.estado === 'proximo') {
+                            Notificarme
+                        } @else {
+                            Comprar
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        }
+                    </button>
+                </div>
+
+            </div>
+        </article>
+        }
+
+    </div>
+
+    <!-- Ver todos -->
+    <div class="eventos-footer">
+        <button class="btn-ver-todos">
+            Ver todos los sorteos
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+        </button>
+    </div>
+
+</section>

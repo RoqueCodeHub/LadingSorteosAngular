@@ -1,0 +1,227 @@
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Participantes</h1>
+        <p class="page-subtitle">Valida o rechaza los registros de participación</p>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-chip">
+        <span class="stat-chip-label">Total registros</span>
+        <span class="stat-chip-value">{{ meta().total }}</span>
+    </div>
+    <div class="stat-chip stat-chip--warning">
+        <span class="stat-chip-label">Pendientes</span>
+        <span class="stat-chip-value">{{ pendientesCount() }}</span>
+    </div>
+    <div class="stat-chip stat-chip--success">
+        <span class="stat-chip-label">Validados</span>
+        <span class="stat-chip-value">{{ validadosCount() }}</span>
+    </div>
+    <div class="stat-chip stat-chip--danger">
+        <span class="stat-chip-label">Rechazados</span>
+        <span class="stat-chip-value">{{ rechazadosCount() }}</span>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="filters-bar">
+    <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" placeholder="Buscar por nombre, documento o correo..."
+            [(ngModel)]="filtroQ" (keydown.enter)="load()" name="filtroQ" />
+    </div>
+
+    <select class="filter-select" [(ngModel)]="filtroSorteoId" (change)="load()" name="filtroSorteoId">
+        <option value="">Todos los sorteos</option>
+        @for (s of sorteos(); track s.id) {
+            <option [value]="s.id">{{ s.title }}</option>
+        }
+    </select>
+
+    <select class="filter-select" [(ngModel)]="filtroEstado" (change)="load()" name="filtroEstado">
+        <option value="">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="validado">Validado</option>
+        <option value="rechazado">Rechazado</option>
+    </select>
+
+    <button class="btn-buscar" (click)="load()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        Buscar
+    </button>
+
+    @if (filtroQ || filtroEstado || filtroSorteoId) {
+    <button class="btn-limpiar" (click)="limpiarFiltros()" title="Limpiar filtros">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+    }
+</div>
+
+<!-- Tabla -->
+<div class="table-card">
+
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <span>Cargando participantes...</span>
+    </div>
+    } @else {
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Participante</th>
+                    <th>Sorteo</th>
+                    <th>Tickets</th>
+                    <th>Total</th>
+                    <th>Método</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (p of participaciones(); track p.id) {
+                <tr>
+                    <td class="td-id">{{ p.id }}</td>
+                    <td>
+                        <div class="par-cell">
+                            <p class="par-nombre">{{ p.nombres ?? '—' }}</p>
+                            <p class="par-meta">
+                                {{ p.documento ?? '' }}{{ p.correo ? ' · ' + p.correo : '' }}
+                            </p>
+                        </div>
+                    </td>
+                    <td class="td-sorteo">{{ p.sorteo_title ?? '—' }}</td>
+                    <td class="td-center">{{ p.cantidad_tickets }}</td>
+                    <td class="td-total">S/ {{ p.total.toFixed(2) }}</td>
+                    <td class="td-metodo">{{ p.metodo_pago ?? '—' }}</td>
+                    <td>
+                        <span class="badge"
+                            [class.badge--pendiente]="p.estado === 'pendiente'"
+                            [class.badge--validado]="p.estado === 'validado'"
+                            [class.badge--rechazado]="p.estado === 'rechazado'">
+                            {{ p.estado === 'pendiente' ? '◌ Pendiente'
+                             : p.estado === 'validado'  ? '✓ Validado'
+                             : '✕ Rechazado' }}
+                        </span>
+                    </td>
+                    <td class="td-date">{{ formatDate(p.fecha) }}</td>
+                    <td>
+                        <div class="actions">
+
+                            @if (p.comprobante) {
+                            <button class="action-btn action-btn--view"
+                                title="Ver comprobante"
+                                [disabled]="loadingComprobante() === p.id"
+                                (click)="verComprobante(p)">
+                                @if (loadingComprobante() === p.id) {
+                                    <span class="btn-spinner"></span>
+                                } @else {
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                }
+                            </button>
+                            }
+
+                            @if (p.estado !== 'validado') {
+                            <button class="action-btn action-btn--approve"
+                                title="Aprobar"
+                                [disabled]="updatingId() === p.id"
+                                (click)="updateEstado(p.id, 'validado')">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                            </button>
+                            }
+
+                            @if (p.estado !== 'rechazado') {
+                            <button class="action-btn action-btn--reject"
+                                title="Rechazar"
+                                [disabled]="updatingId() === p.id"
+                                (click)="updateEstado(p.id, 'rechazado')">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                            }
+
+                        </div>
+                    </td>
+                </tr>
+                }
+                @empty {
+                <tr>
+                    <td colspan="9" class="td-empty">No se encontraron participantes</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    @if (meta().last_page > 1) {
+    <div class="pagination">
+        <button class="page-btn" [disabled]="meta().current_page === 1"
+            (click)="load(meta().current_page - 1)">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+        @for (page of pages; track page) {
+        <button class="page-btn" [class.page-btn--active]="page === meta().current_page"
+            (click)="load(page)">{{ page }}</button>
+        }
+        <button class="page-btn" [disabled]="meta().current_page === meta().last_page"
+            (click)="load(meta().current_page + 1)">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+        <span class="page-info">
+            Página {{ meta().current_page }} de {{ meta().last_page }} &nbsp;·&nbsp; {{ meta().total }} registros
+        </span>
+    </div>
+    }
+
+    }<!-- /else loading -->
+
+</div>
+
+<!-- Modal comprobante -->
+@if (comprobanteUrl()) {
+<div class="modal-overlay" (click)="cerrarComprobante()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="cerrarComprobante()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <p class="modal-title">Comprobante de Pago</p>
+        <img [src]="comprobanteUrl()!" class="modal-img" alt="Comprobante de pago" />
+        <a [href]="comprobanteUrl()!" target="_blank" rel="noopener" class="modal-link">
+            Abrir en nueva pestaña
+        </a>
+    </div>
+</div>
+}

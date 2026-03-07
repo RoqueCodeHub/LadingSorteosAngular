@@ -1,0 +1,112 @@
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Reportes</h1>
+        <p class="page-subtitle">Historial de reportes generados por el sistema</p>
+    </div>
+    <button class="btn-primary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Exportar
+    </button>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-chip">
+        <span class="stat-chip-label">Total</span>
+        <span class="stat-chip-value">{{ reportes.length }}</span>
+    </div>
+    <div class="stat-chip stat-chip--success">
+        <span class="stat-chip-label">Completados</span>
+        <span class="stat-chip-value">{{ totalCompletados }}</span>
+    </div>
+    <div class="stat-chip stat-chip--warning">
+        <span class="stat-chip-label">Procesando</span>
+        <span class="stat-chip-value">{{ totalProcesando }}</span>
+    </div>
+    <div class="stat-chip stat-chip--danger">
+        <span class="stat-chip-label">Errores</span>
+        <span class="stat-chip-value">{{ totalErrores }}</span>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="search-bar">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+    <input type="text" placeholder="Buscar por tipo, descripción o generado por..." (input)="onBuscar($event)" />
+</div>
+
+<!-- Table -->
+<div class="table-card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Generado por</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (r of reportesFiltrados; track r.id) {
+                <tr>
+                    <td class="td-id">{{ r.id }}</td>
+                    <td>
+                        <span class="badge"
+                            [class.badge--ventas]="r.tipo === 'Ventas'"
+                            [class.badge--usuarios]="r.tipo === 'Usuarios'"
+                            [class.badge--sorteos]="r.tipo === 'Sorteos'"
+                            [class.badge--finanzas]="r.tipo === 'Finanzas'">
+                            {{ r.tipo }}
+                        </span>
+                    </td>
+                    <td class="td-desc">{{ r.descripcion }}</td>
+                    <td class="td-muted">{{ r.generado_por }}</td>
+                    <td class="td-date">{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+                    <td>
+                        <span class="badge"
+                            [class.badge--completado]="r.estado === 'completado'"
+                            [class.badge--procesando]="r.estado === 'procesando'"
+                            [class.badge--error]="r.estado === 'error'">
+                            {{ r.estado === 'completado' ? '● Completado' : r.estado === 'procesando' ? '◌ Procesando' : '✕ Error' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn action-btn--view" title="Ver reporte">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                            <button class="action-btn action-btn--download" title="Descargar">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+                @empty {
+                <tr>
+                    <td colspan="7" class="td-empty">No se encontraron reportes</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

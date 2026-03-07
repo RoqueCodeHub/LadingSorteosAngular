@@ -1,0 +1,351 @@
+/* ============================================
+   CONSULTA TICKET COMPONENT
+   Primary:   #2D6E76
+   Secondary: #9AD2D9
+   Dark bg:   #06161a
+   ============================================ */
+
+/* ── Sección ── */
+.ct-section {
+    background: #06161a;
+    padding: 5.5rem 1.5rem 6rem;
+    font-family: 'Inter', system-ui, sans-serif;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Glow central de fondo */
+.ct-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(45, 110, 118, 0.14) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Separador superior */
+.ct-section::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.18), transparent);
+}
+
+/* ── Encabezado ── */
+.ct-header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 2.75rem;
+}
+
+/* Badge */
+.ct-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 1rem;
+    border-radius: 9999px;
+    background: rgba(45, 110, 118, 0.18);
+    border: 1px solid rgba(154, 210, 217, 0.28);
+    color: #9AD2D9;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Título */
+.ct-title {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.ct-title-accent {
+    font-style: italic;
+    color: #9AD2D9;
+    text-shadow: 0 0 60px rgba(154, 210, 217, 0.40);
+}
+
+/* ── Tarjeta de búsqueda ── */
+.ct-card {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(154, 210, 217, 0.12);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Input wrapper */
+.ct-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.ct-input-icon {
+    position: absolute;
+    left: 1.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: rgba(154, 210, 217, 0.45);
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+.ct-input {
+    width: 100%;
+    padding: 1.05rem 1.25rem 1.05rem 3rem;
+    border-radius: 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(154, 210, 217, 0.12);
+    color: #fff;
+    font-size: 0.975rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    letter-spacing: 0.02em;
+}
+
+.ct-input::placeholder {
+    color: rgba(255, 255, 255, 0.28);
+}
+
+.ct-input:focus {
+    border-color: rgba(154, 210, 217, 0.40);
+    box-shadow: 0 0 0 3px rgba(45, 110, 118, 0.18);
+}
+
+/* Botón */
+.ct-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 1.05rem 1.5rem;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #2D6E76 0%, #1a4d55 100%);
+    border: 1px solid rgba(154, 210, 217, 0.22);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(45, 110, 118, 0.40);
+    font-family: inherit;
+}
+
+.ct-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3a8a94 0%, #2D6E76 100%);
+    box-shadow: 0 6px 28px rgba(45, 110, 118, 0.58);
+    transform: translateY(-2px);
+}
+
+.ct-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.ct-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Spinner */
+.ct-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Error */
+.ct-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: rgba(180, 50, 50, 0.14);
+    border: 1px solid rgba(220, 80, 80, 0.28);
+    color: #ffb3b3;
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+/* ── Resultados ── */
+.ct-results {
+    max-width: 900px;
+    margin: 2.5rem auto 0;
+    position: relative;
+}
+
+.ct-results-count {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.40);
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+.ct-results-count strong {
+    color: #9AD2D9;
+    font-weight: 700;
+}
+
+/* Grid de tickets */
+.ct-tickets-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media (min-width: 560px) {
+    .ct-tickets-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 900px) {
+    .ct-tickets-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Ticket card */
+.ct-ticket-card {
+    border-radius: 1rem;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(154, 210, 217, 0.10);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-align: left;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.ct-ticket-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(154, 210, 217, 0.25);
+}
+
+/* Variantes por estado */
+.ticket--ganador {
+    border-color: rgba(154, 210, 217, 0.35) !important;
+    background: rgba(45, 110, 118, 0.10) !important;
+    box-shadow: 0 0 24px rgba(45, 110, 118, 0.20);
+}
+
+.ticket--rechazado {
+    border-color: rgba(220, 80, 80, 0.22) !important;
+}
+
+/* Badge de estado */
+.ticket-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    width: fit-content;
+}
+
+.estado--aprobado {
+    background: rgba(45, 110, 118, 0.25);
+    border: 1px solid rgba(154, 210, 217, 0.35);
+    color: #9AD2D9;
+}
+
+.estado--ganador {
+    background: rgba(45, 110, 118, 0.35);
+    border: 1px solid rgba(154, 210, 217, 0.55);
+    color: #c5e8ec;
+}
+
+.estado--pendiente {
+    background: rgba(100, 100, 30, 0.25);
+    border: 1px solid rgba(220, 200, 80, 0.30);
+    color: #e8d87a;
+}
+
+.estado--rechazado {
+    background: rgba(120, 30, 30, 0.25);
+    border: 1px solid rgba(220, 80, 80, 0.30);
+    color: #ffb3b3;
+}
+
+/* Código */
+.ticket-codigo {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sorteo */
+.ticket-sorteo {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.50);
+    line-height: 1.4;
+}
+
+/* Fecha */
+.ticket-fecha {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    color: rgba(154, 210, 217, 0.55);
+    margin-top: 0.25rem;
+}
+
+/* Sin resultados */
+.ct-empty {
+    max-width: 340px;
+    margin: 2.5rem auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: rgba(255, 255, 255, 0.28);
+}
+
+.ct-empty svg {
+    color: rgba(154, 210, 217, 0.25);
+}
+
+.ct-empty p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: center;
+}
