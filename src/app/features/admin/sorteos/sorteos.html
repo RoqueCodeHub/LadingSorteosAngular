@@ -4,7 +4,7 @@
         <h1 class="page-title">Sorteos</h1>
         <p class="page-subtitle">Registro y gestión de sorteos del sistema</p>
     </div>
-    <button class="btn-primary">
+    <button class="btn-primary" (click)="abrirModal()">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
@@ -42,8 +42,9 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
     </svg>
-    <input type="text" placeholder="Buscar por nombre, estado o premio..." (input)="onBuscar($event)" />
+    <input type="text" placeholder="Buscar por nombre, estado o precio..." (input)="onBuscar($event)" />
 </div>
+
 
 <!-- Table -->
 <div class="table-card">
@@ -54,82 +55,223 @@
                     <th>#</th>
                     <th>Nombre del Sorteo</th>
                     <th>Fecha</th>
-                    <th>Premio</th>
+                    <th>Precio Ticket</th>
                     <th>Participantes</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                @for (s of sorteosFiltrados; track s.id) {
+                @if (isLoading()) {
                 <tr>
-                    <td class="td-id">{{ s.id }}</td>
-                    <td>
-                        <div class="sorteo-cell">
-                            <div class="sorteo-icon">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                                </svg>
+                    <td colspan="7" class="td-empty">Cargando sorteos...</td>
+                </tr>
+                } @else {
+                    @for (s of sorteosFiltrados; track s.id) {
+                    <tr>
+                        <td class="td-id">{{ s.id }}</td>
+                        <td>
+                            <div class="sorteo-cell">
+                                <div class="sorteo-icon">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                                    </svg>
+                                </div>
+                                <span class="sorteo-nombre">{{ s.nombre }}</span>
                             </div>
-                            <span class="sorteo-nombre">{{ s.nombre }}</span>
-                        </div>
-                    </td>
-                    <td class="td-date">{{ s.fecha | date:'dd/MM/yyyy' }}</td>
-                    <td class="td-premio">{{ s.premio }}</td>
-                    <td class="td-participantes">
-                        <div class="participantes-cell">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            {{ s.participantes | number }}
-                        </div>
-                    </td>
-                    <td>
-                        <span class="badge"
-                            [class.badge--activo]="s.estado === 'activo'"
-                            [class.badge--pendiente]="s.estado === 'pendiente'"
-                            [class.badge--finalizado]="s.estado === 'finalizado'"
-                            [class.badge--cancelado]="s.estado === 'cancelado'">
-                            {{ s.estado === 'activo'     ? '● Activo'     :
-                               s.estado === 'pendiente'  ? '◌ Pendiente'  :
-                               s.estado === 'finalizado' ? '✓ Finalizado' :
-                                                           '✕ Cancelado' }}
-                        </span>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <button class="action-btn action-btn--view" title="Ver detalle">
+                        </td>
+                        <td class="td-date">{{ s.fecha | date:'dd/MM/yyyy' }}</td>
+                        <td class="td-premio">{{ s.precio }}</td>
+                        <td class="td-participantes">
+                            <div class="participantes-cell">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
-                            </button>
-                            <button class="action-btn action-btn--edit" title="Editar">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </button>
-                            <button class="action-btn action-btn--delete" title="Eliminar">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                }
-                @empty {
-                <tr>
-                    <td colspan="7" class="td-empty">No se encontraron sorteos</td>
-                </tr>
+                                {{ s.participantes | number }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                [class.badge--activo]="s.estado === 'active'"
+                                [class.badge--pendiente]="s.estado === 'pending'"
+                                [class.badge--finalizado]="s.estado === 'finished'"
+                                [class.badge--cancelado]="s.estado === 'cancelled'">
+                                {{ s.estado === 'active'   ? '● Activo'     :
+                                   s.estado === 'pending'  ? '◌ Pendiente'  :
+                                   s.estado === 'finished' ? '✓ Finalizado' :
+                                                             '✕ Cancelado' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="action-btn action-btn--edit" title="Editar"
+                                    (click)="abrirModalEditar(s.id)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button class="action-btn action-btn--delete" title="Eliminar"
+                                    (click)="abrirConfirmDelete(s.id)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @empty {
+                    <tr>
+                        <td colspan="7" class="td-empty">No se encontraron sorteos</td>
+                    </tr>
+                    }
                 }
             </tbody>
         </table>
     </div>
 </div>
+
+<!-- Modal Crear / Editar -->
+@if (isModalOpen()) {
+<div class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">{{ editandoId() ? 'Editar Sorteo' : 'Nuevo Sorteo' }}</h3>
+            <button class="btn-close" (click)="cerrarModal()" title="Cerrar">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form [formGroup]="sorteoForm" (ngSubmit)="guardarSorteo()" class="form-grid">
+
+                <div class="form-group col-span-2">
+                    <label>Título del Sorteo</label>
+                    <input type="text" formControlName="title" placeholder="Ej. Gran Sorteo Aniversario"
+                        [class.invalid]="sorteoForm.get('title')?.invalid && sorteoForm.get('title')?.touched">
+                </div>
+
+                <div class="form-group col-span-2">
+                    <label>Descripción</label>
+                    <textarea formControlName="description" rows="3" placeholder="Detalles, premios, reglas..."
+                        [class.invalid]="sorteoForm.get('description')?.invalid && sorteoForm.get('description')?.touched"></textarea>
+                </div>
+
+                <div class="form-group col-span-2">
+                    <label>Imagen del Sorteo {{ editandoId() ? '(opcional — deja vacío para conservar la actual)' : '*' }}</label>
+
+                    <!-- Preview: nueva selección o imagen actual al editar -->
+                    @if (imagePreviewUrl()) {
+                    <div class="img-preview">
+                        <img [src]="imagePreviewUrl()" alt="Preview" />
+                    </div>
+                    } @else if (editandoId() && currentImageUrl()) {
+                    <div class="img-preview img-preview--current">
+                        <img [src]="currentImageUrl()" alt="Imagen actual" />
+                        <span class="img-preview-label">Imagen actual</span>
+                    </div>
+                    }
+
+                    <label class="file-dropzone" [class.file-dropzone--selected]="selectedFile()">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                        </svg>
+                        <span>{{ selectedFile() ? selectedFile()!.name : 'Haz clic para seleccionar imagen' }}</span>
+                        <small>{{ selectedFile() ? (selectedFile()!.size / 1024 | number:'1.0-0') + ' KB' : 'JPG, PNG, WEBP — máx. 2 MB' }}</small>
+                        <input type="file" accept="image/*" (change)="onFileChange($event)" hidden />
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>Precio del Ticket</label>
+                    <input type="number" formControlName="ticket_price" min="0" step="0.01"
+                        [class.invalid]="sorteoForm.get('ticket_price')?.invalid && sorteoForm.get('ticket_price')?.touched">
+                </div>
+
+                <div class="form-group">
+                    <label>Total de Tickets</label>
+                    <input type="number" formControlName="total_tickets" min="1"
+                        [class.invalid]="sorteoForm.get('total_tickets')?.invalid && sorteoForm.get('total_tickets')?.touched">
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha de Sorteo (Límite)</label>
+                    <input type="datetime-local" formControlName="draw_date"
+                        [class.invalid]="sorteoForm.get('draw_date')?.invalid && sorteoForm.get('draw_date')?.touched">
+                </div>
+
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select formControlName="status">
+                        <option value="pending">Pendiente</option>
+                        <option value="active">Activo</option>
+                        <option value="finished">Finalizado</option>
+                        <option value="cancelled">Cancelado</option>
+                    </select>
+                </div>
+
+                @if (fe('title') || fe('description') || fe('image') || fe('ticket_price') || fe('total_tickets') || fe('draw_date') || fe('status')) {
+                <div class="form-errors col-span-2">
+                    @if (fe('title'))        { <p>{{ fe('title') }}</p> }
+                    @if (fe('description'))  { <p>{{ fe('description') }}</p> }
+                    @if (fe('image'))        { <p>{{ fe('image') }}</p> }
+                    @if (fe('ticket_price')) { <p>{{ fe('ticket_price') }}</p> }
+                    @if (fe('total_tickets')){ <p>{{ fe('total_tickets') }}</p> }
+                    @if (fe('draw_date'))    { <p>{{ fe('draw_date') }}</p> }
+                    @if (fe('status'))       { <p>{{ fe('status') }}</p> }
+                </div>
+                }
+
+                <div class="modal-footer col-span-2">
+                    <button type="button" class="btn-cancel" (click)="cerrarModal()" [disabled]="isSaving()">Cancelar</button>
+                    <button type="submit" class="btn-submit" [disabled]="sorteoForm.invalid || isSaving()">
+                        {{ isSaving() ? 'Guardando...' : (editandoId() ? 'Actualizar' : 'Guardar Sorteo') }}
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Modal Confirmar Eliminación -->
+@if (confirmDeleteId()) {
+<div class="modal-overlay">
+    <div class="modal-card modal-card--sm">
+        <div class="modal-header">
+            <h3 class="modal-title modal-title--danger">Eliminar Sorteo</h3>
+            <button class="btn-close" (click)="cancelarEliminar()" title="Cerrar">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body delete-body">
+            <div class="delete-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <p class="delete-msg">
+                ¿Estás seguro de eliminar <strong>{{ confirmDeleteNombre() }}</strong>?
+                Esta acción no se puede deshacer.
+            </p>
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="cancelarEliminar()" [disabled]="isDeleting()">Cancelar</button>
+                <button class="btn-delete" (click)="confirmarEliminar()" [disabled]="isDeleting()">
+                    {{ isDeleting() ? 'Eliminando...' : 'Sí, eliminar' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

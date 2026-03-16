@@ -39,7 +39,7 @@ export class ContactoPage {
     this.successMsg.set('');
     this.isSubmitting.set(true);
 
-    this.http.post<any>(`${environment.apiUrl}/contactos`, this.form).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/mensajes`, this.form).subscribe({
       next: () => {
         this.isSubmitting.set(false);
         this.successMsg.set('¡Mensaje enviado! Nos comunicaremos contigo a la brevedad.');

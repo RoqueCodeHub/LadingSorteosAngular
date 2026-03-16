@@ -1,0 +1,201 @@
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Promociones</h1>
+        <p class="page-subtitle">Gestiona los paquetes de tickets con precio especial</p>
+    </div>
+    <button class="btn-nueva" (click)="openCrear()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nueva promo
+    </button>
+</div>
+
+<!-- Filtros -->
+<div class="filters-bar">
+    <select class="filter-select" [(ngModel)]="filtroSorteoId" (change)="load()" name="filtroSorteo">
+        <option value="">Todos los sorteos</option>
+        @for (s of sorteos(); track s.id) {
+        <option [value]="s.id">{{ s.title }}</option>
+        }
+    </select>
+</div>
+
+<!-- Tabla -->
+<div class="table-card">
+
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <span>Cargando promociones...</span>
+    </div>
+    } @else {
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Sorteo</th>
+                    <th>Nombre</th>
+                    <th>Tickets</th>
+                    <th>Precio</th>
+                    <th>Vigencia</th>
+                    <th>Estado</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (p of promos(); track p.id) {
+                <tr>
+                    <td class="td-id">{{ p.id }}</td>
+                    <td class="td-sorteo">{{ p.sorteo_title ?? '—' }}</td>
+                    <td class="td-nombre">{{ p.nombre }}</td>
+                    <td class="td-center">{{ p.cantidad_tickets }}</td>
+                    <td class="td-precio">S/ {{ formatPrice(p.precio_promo) }}</td>
+                    <td class="td-vigencia">
+                        <span class="date-range">{{ formatDate(p.fecha_inicio) }}</span>
+                        <span class="date-sep">→</span>
+                        <span class="date-range">{{ formatDate(p.fecha_fin) }}</span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                            [class.badge--vigente]="p.activo && p.vigente"
+                            [class.badge--vencida]="p.activo && !p.vigente"
+                            [class.badge--off]="!p.activo">
+                            {{ statusLabel(p) }}
+                        </span>
+                    </td>
+                    <td class="td-center">
+                        <button class="toggle-btn" [class.toggle-btn--on]="p.activo"
+                            [disabled]="togglingId() === p.id"
+                            (click)="toggleActivo(p)"
+                            [title]="p.activo ? 'Desactivar' : 'Activar'">
+                            <span class="toggle-thumb"></span>
+                        </button>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn action-btn--edit" title="Editar" (click)="openEditar(p)">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </button>
+                            <button class="action-btn action-btn--reject" title="Eliminar" (click)="askDelete(p)">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+                @empty {
+                <tr>
+                    <td colspan="9" class="td-empty">No hay promociones registradas</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    }<!-- /else loading -->
+
+</div>
+
+<!-- Modal Crear / Editar -->
+@if (modalOpen()) {
+<div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <p class="modal-title">{{ editandoId() ? 'Editar promoción' : 'Nueva promoción' }}</p>
+            <button class="modal-close" (click)="cerrarModal()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="field field--full">
+                <label class="field-label">Sorteo <span class="req">*</span></label>
+                <select class="field-input" [(ngModel)]="form.sorteo_id" name="sorteo_id">
+                    <option [ngValue]="null">Seleccionar sorteo...</option>
+                    @for (s of sorteos(); track s.id) {
+                    <option [ngValue]="s.id">{{ s.title }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field field--full">
+                <label class="field-label">Nombre <span class="req">*</span></label>
+                <input class="field-input" type="text" placeholder="Ej: Promo especial, Pack ahorro..."
+                    [(ngModel)]="form.nombre" name="nombre" />
+            </div>
+
+            <div class="field">
+                <label class="field-label">Cant. tickets</label>
+                <input class="field-input" type="number" min="1"
+                    [(ngModel)]="form.cantidad_tickets" name="cantidad_tickets" />
+            </div>
+
+            <div class="field">
+                <label class="field-label">Precio (S/)</label>
+                <input class="field-input" type="number" min="0" step="0.01"
+                    [(ngModel)]="form.precio_promo" name="precio_promo" />
+            </div>
+
+            <div class="field">
+                <label class="field-label">Fecha inicio</label>
+                <input class="field-input" type="datetime-local"
+                    [(ngModel)]="form.fecha_inicio" name="fecha_inicio" />
+            </div>
+
+            <div class="field">
+                <label class="field-label">Fecha fin</label>
+                <input class="field-input" type="datetime-local"
+                    [(ngModel)]="form.fecha_fin" name="fecha_fin" />
+            </div>
+
+            <div class="field field--full field--toggle-row">
+                <span class="field-label">Activo</span>
+                <button class="toggle-btn" [class.toggle-btn--on]="form.activo"
+                    (click)="form.activo = !form.activo" type="button">
+                    <span class="toggle-thumb"></span>
+                </button>
+                <span class="toggle-hint">{{ form.activo ? 'Habilitada' : 'Deshabilitada' }}</span>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-cancel" (click)="cerrarModal()">Cancelar</button>
+            <button class="btn-save" [disabled]="isSaving()" (click)="save()">
+                @if (isSaving()) { <span class="btn-spinner"></span> }
+                {{ editandoId() ? 'Guardar cambios' : 'Crear promoción' }}
+            </button>
+        </div>
+
+    </div>
+</div>
+}
+
+<!-- Modal confirmar eliminar -->
+@if (confirmDeleteId()) {
+<div class="modal-overlay" (click)="cancelDelete()">
+    <div class="confirm-box" (click)="$event.stopPropagation()">
+        <p class="confirm-title">¿Eliminar promoción?</p>
+        <p class="confirm-desc">Se eliminará "<strong>{{ confirmDeleteNombre() }}</strong>" de forma permanente.</p>
+        <div class="confirm-actions">
+            <button class="btn-cancel" (click)="cancelDelete()">Cancelar</button>
+            <button class="btn-delete" (click)="executeDelete()">Eliminar</button>
+        </div>
+    </div>
+</div>
+}

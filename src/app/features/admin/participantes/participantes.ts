@@ -2,6 +2,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
+import { ToastService } from '../../../core/services/toast.service';
 
 interface Participacion {
   id: number;
@@ -19,6 +20,7 @@ interface Participacion {
   estado_pago: string | null;
   comprobante: string | null;
   fecha: string | null;
+  tickets?: string[];
 }
 
 interface Meta {
@@ -41,7 +43,8 @@ interface SorteoOpcion {
   styleUrl: './participantes.css',
 })
 export class Participantes implements OnInit {
-  private http = inject(HttpClient);
+  private http  = inject(HttpClient);
+  private toast = inject(ToastService);
 
   participaciones = signal<Participacion[]>([]);
   meta = signal<Meta>({ total: 0, current_page: 1, last_page: 1, per_page: 20 });
@@ -49,6 +52,9 @@ export class Participantes implements OnInit {
   updatingId = signal<number | null>(null);
   comprobanteUrl = signal<string | null>(null);
   loadingComprobante = signal<number | null>(null);
+
+  detalleParticipacion = signal<Participacion | null>(null);
+  detalleComprobanteUrl = signal<string | null>(null);
 
   pendientesCount = signal(0);
   validadosCount = signal(0);
@@ -59,6 +65,7 @@ export class Participantes implements OnInit {
   filtroQ = '';
   filtroEstado = '';
   filtroSorteoId = '';
+  perPage = 20;
 
   ngOnInit() {
     this.loadSorteos();
@@ -68,7 +75,7 @@ export class Participantes implements OnInit {
 
   load(page = 1) {
     this.isLoading.set(true);
-    const params: Record<string, string> = { page: String(page), per_page: '20' };
+    const params: Record<string, string> = { page: String(page), per_page: String(this.perPage) };
     if (this.filtroQ.trim())    params['q']         = this.filtroQ.trim();
     if (this.filtroEstado)      params['estado']     = this.filtroEstado;
     if (this.filtroSorteoId)    params['sorteo_id']  = this.filtroSorteoId;
@@ -84,7 +91,7 @@ export class Participantes implements OnInit {
           this.meta.set(res.meta);
           this.isLoading.set(false);
         },
-        error: () => this.isLoading.set(false),
+        error: (err) => { this.toast.httpError(err); this.isLoading.set(false); },
       });
   }
 
@@ -103,42 +110,49 @@ export class Participantes implements OnInit {
 
   private loadSorteos() {
     this.http
-      .get<{ data: SorteoOpcion[] }>(`${environment.apiUrl}/admin/sorteos`, { params: { per_page: '100' } })
+      .get<{ data: SorteoOpcion[] }>(`${environment.apiUrl}/admin/raffles`, { params: { per_page: '100' } })
       .subscribe({ next: (r) => this.sorteos.set(r.data ?? []) });
   }
 
   updateEstado(id: number, estado: 'validado' | 'rechazado') {
     this.updatingId.set(id);
     this.http
-      .put<{ data: Participacion }>(
+      .put<{ message: string; data: { estado: 'pendiente' | 'validado' | 'rechazado'; tickets?: string[] } }>(
         `${environment.apiUrl}/admin/participaciones/${id}/estado`,
         { estado }
       )
       .subscribe({
         next: (res) => {
-          this.participaciones.update((list) =>
-            list.map((p) => (p.id === id ? res.data : p))
-          );
+          // Actualizar detalle modal si está abierto
+          const detalle = this.detalleParticipacion();
+          if (detalle?.id === id) {
+            this.detalleParticipacion.set({
+              ...detalle,
+              estado: res.data.estado,
+              tickets: res.data.tickets ?? detalle.tickets,
+            });
+          }
           this.updatingId.set(null);
           this.loadStats();
+          // Recargar la página actual desde el backend para evitar datos corruptos
+          this.load(this.meta().current_page);
+          this.toast.success(`Participación ${estado === 'validado' ? 'validada' : 'rechazada'} correctamente.`);
         },
-        error: () => this.updatingId.set(null),
+        error: (err) => { this.toast.httpError(err); this.updatingId.set(null); },
       });
   }
 
   verComprobante(participacion: Participacion) {
-    // Llama al endpoint dedicado; si falla, usa la URL embebida
     this.loadingComprobante.set(participacion.id);
     this.http
       .get<{ url: string }>(`${environment.apiUrl}/admin/participaciones/${participacion.id}/comprobante`)
       .subscribe({
         next: (res) => {
-          this.comprobanteUrl.set(res.url);
+          this.comprobanteUrl.set(this.storageUrl(res.url));
           this.loadingComprobante.set(null);
         },
         error: () => {
-          // Fallback a la URL que ya viene en el listado
-          if (participacion.comprobante) this.comprobanteUrl.set(participacion.comprobante);
+          if (participacion.comprobante) this.comprobanteUrl.set(this.storageUrl(participacion.comprobante));
           this.loadingComprobante.set(null);
         },
       });
@@ -146,6 +160,26 @@ export class Participantes implements OnInit {
 
   cerrarComprobante() {
     this.comprobanteUrl.set(null);
+  }
+
+  verDetalle(p: Participacion): void {
+    this.detalleParticipacion.set(p);
+    this.detalleComprobanteUrl.set(
+      p.comprobante ? this.storageUrl(p.comprobante) : null
+    );
+  }
+
+  /** Convierte una ruta relativa de Laravel storage en URL absoluta. */
+  private storageUrl(path: string): string {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    const base = environment.apiUrl.replace(/\/api\/v\d+.*$/, '');
+    return `${base}${path}`;
+  }
+
+  cerrarDetalle(): void {
+    this.detalleParticipacion.set(null);
+    this.detalleComprobanteUrl.set(null);
   }
 
   limpiarFiltros() {
@@ -158,6 +192,15 @@ export class Participantes implements OnInit {
   formatDate(fecha: string | null): string {
     if (!fecha) return '—';
     return fecha.slice(0, 10);
+  }
+
+  get totalMonto(): number {
+    return this.participaciones().reduce((sum, p) => sum + Number(p.total || 0), 0);
+  }
+
+  formatMoney(v: number | string | null | undefined): string {
+    const n = Number(v);
+    return isNaN(n) ? '0.00' : n.toFixed(2);
   }
 
   get pages(): number[] {

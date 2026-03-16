@@ -13,15 +13,7 @@
     <div class="hero-content">
 
         <!-- Top: Branding badge -->
-        <div class="flex items-center gap-3">
-            <div class="hero-badge">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-            </div>
-            <span class="font-semibold text-lg tracking-tight text-white">NexusPlatform</span>
-        </div>
+
 
         <!-- Bottom: Slide text + dots -->
         <div class="pb-2">
@@ -41,14 +33,14 @@
 
                 <!-- CTA buttons -->
                 <div class="hero-cta">
-                    <button class="btn-primary">
-                        Comenzar ahora
+                    <button class="btn-primary" routerLink="/registro">
+                        Participa ahora
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
                     </button>
-                    <button class="btn-outline">Saber más</button>
+                    <button class="btn-outline" (click)="scrollToEventos()">Saber más</button>
                 </div>
 
             </div>
@@ -72,7 +64,7 @@
 <app-countdown></app-countdown>
 
 <!-- Sección de eventos / sorteos -->
-<app-eventos></app-eventos>
+<app-eventos id="seccion-eventos"></app-eventos>
 
 <!-- Slider de ganadores -->
 <app-ganadores></app-ganadores>
@@ -82,5 +74,5 @@
 
 <!-- Redes sociales -->
 <app-redes-sociales></app-redes-sociales>
-<!-- Sponsors -->
-<app-sponsors></app-sponsors>
+<!-- Sponsors 
+<app-sponsors></app-sponsors>-->

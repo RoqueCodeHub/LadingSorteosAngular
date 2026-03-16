@@ -24,6 +24,10 @@
         <span class="stat-chip-label">Rechazados</span>
         <span class="stat-chip-value">{{ rechazadosCount() }}</span>
     </div>
+    <div class="stat-chip stat-chip--money">
+        <span class="stat-chip-label">Total recaudado</span>
+        <span class="stat-chip-value">S/ {{ formatMoney(totalMonto) }}</span>
+    </div>
 </div>
 
 <!-- Filtros -->
@@ -33,14 +37,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
-        <input type="text" placeholder="Buscar por nombre, documento o correo..."
-            [(ngModel)]="filtroQ" (keydown.enter)="load()" name="filtroQ" />
+        <input type="text" placeholder="Buscar por nombre, documento o correo..." [(ngModel)]="filtroQ"
+            (keydown.enter)="load()" name="filtroQ" />
     </div>
 
     <select class="filter-select" [(ngModel)]="filtroSorteoId" (change)="load()" name="filtroSorteoId">
         <option value="">Todos los sorteos</option>
         @for (s of sorteos(); track s.id) {
-            <option [value]="s.id">{{ s.title }}</option>
+        <option [value]="s.id">{{ s.title }}</option>
         }
     </select>
 
@@ -58,6 +62,16 @@
         </svg>
         Buscar
     </button>
+
+    <div class="per-page-wrap">
+        <span class="per-page-label">Por página:</span>
+        <select class="per-page-select" [(ngModel)]="perPage" (change)="load(1)" name="perPage">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+        </select>
+    </div>
 
     @if (filtroQ || filtroEstado || filtroSorteoId) {
     <button class="btn-limpiar" (click)="limpiarFiltros()" title="Limpiar filtros">
@@ -107,45 +121,33 @@
                     </td>
                     <td class="td-sorteo">{{ p.sorteo_title ?? '—' }}</td>
                     <td class="td-center">{{ p.cantidad_tickets }}</td>
-                    <td class="td-total">S/ {{ p.total.toFixed(2) }}</td>
+                    <td class="td-total">S/ {{ formatMoney(p.total) }}</td>
                     <td class="td-metodo">{{ p.metodo_pago ?? '—' }}</td>
                     <td>
-                        <span class="badge"
-                            [class.badge--pendiente]="p.estado === 'pendiente'"
+                        <span class="badge" [class.badge--pendiente]="p.estado === 'pendiente'"
                             [class.badge--validado]="p.estado === 'validado'"
                             [class.badge--rechazado]="p.estado === 'rechazado'">
                             {{ p.estado === 'pendiente' ? '◌ Pendiente'
-                             : p.estado === 'validado'  ? '✓ Validado'
-                             : '✕ Rechazado' }}
+                            : p.estado === 'validado' ? '✓ Validado'
+                            : '✕ Rechazado' }}
                         </span>
                     </td>
                     <td class="td-date">{{ formatDate(p.fecha) }}</td>
                     <td>
                         <div class="actions">
 
-                            @if (p.comprobante) {
-                            <button class="action-btn action-btn--view"
-                                title="Ver comprobante"
-                                [disabled]="loadingComprobante() === p.id"
-                                (click)="verComprobante(p)">
-                                @if (loadingComprobante() === p.id) {
-                                    <span class="btn-spinner"></span>
-                                } @else {
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
-                                }
+                            <button class="action-btn action-btn--view" title="Ver detalles" (click)="verDetalle(p)">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
                             </button>
-                            }
 
                             @if (p.estado !== 'validado') {
-                            <button class="action-btn action-btn--approve"
-                                title="Aprobar"
-                                [disabled]="updatingId() === p.id"
-                                (click)="updateEstado(p.id, 'validado')">
+                            <button class="action-btn action-btn--approve" title="Aprobar"
+                                [disabled]="updatingId() === p.id" (click)="updateEstado(p.id, 'validado')">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M5 13l4 4L19 7" />
@@ -154,10 +156,8 @@
                             }
 
                             @if (p.estado !== 'rechazado') {
-                            <button class="action-btn action-btn--reject"
-                                title="Rechazar"
-                                [disabled]="updatingId() === p.id"
-                                (click)="updateEstado(p.id, 'rechazado')">
+                            <button class="action-btn action-btn--reject" title="Rechazar"
+                                [disabled]="updatingId() === p.id" (click)="updateEstado(p.id, 'rechazado')">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M6 18L18 6M6 6l12 12" />
@@ -179,10 +179,10 @@
     </div>
 
     <!-- Paginación -->
-    @if (meta().last_page > 1) {
+    @if (meta().total > 0) {
     <div class="pagination">
-        <button class="page-btn" [disabled]="meta().current_page === 1"
-            (click)="load(meta().current_page - 1)">
+        @if (meta().last_page > 1) {
+        <button class="page-btn" [disabled]="meta().current_page === 1" (click)="load(meta().current_page - 1)">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
@@ -197,6 +197,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
         </button>
+        }
         <span class="page-info">
             Página {{ meta().current_page }} de {{ meta().last_page }} &nbsp;·&nbsp; {{ meta().total }} registros
         </span>
@@ -207,14 +208,103 @@
 
 </div>
 
+<!-- Modal detalle participante -->
+@if (detalleParticipacion(); as p) {
+<div class="modal-overlay" (click)="cerrarDetalle()">
+    <div class="detalle-box" (click)="$event.stopPropagation()">
+
+        <!-- Header -->
+        <div class="detalle-header">
+            <div>
+                <p class="detalle-title">{{ p.nombres ?? 'Participante' }}</p>
+                <p class="detalle-subtitle">ID #{{ p.id }} · {{ p.sorteo_title ?? '—' }}</p>
+            </div>
+            <button class="modal-close" (click)="cerrarDetalle()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- 2 columnas: info básica | comprobante -->
+        <div class="detalle-cols">
+
+            <!-- Izquierda: datos del participante -->
+            <div class="detalle-info">
+
+                <div class="detalle-item">
+                    <span class="detalle-label">DNI / Documento</span>
+                    <span class="detalle-value">{{ p.documento ?? '—' }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-label">Celular</span>
+                    <span class="detalle-value">{{ p.celular ?? '—' }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-label">Tickets ({{ p.cantidad_tickets }})</span>
+                    @if (p.tickets?.length) {
+                    <div class="detalle-tickets">
+                        @for (t of p.tickets!; track t) {
+                        <span class="ticket-chip">{{ t }}</span>
+                        }
+                    </div>
+                    } @else {
+                    <span class="detalle-value">{{ p.cantidad_tickets }} asignados</span>
+                    }
+                </div>
+
+            </div>
+
+            <!-- Derecha: comprobante -->
+            <div class="detalle-comprobante-col">
+                @if (detalleComprobanteUrl()) {
+                <p class="detalle-comprobante-title">Comprobante de Pago</p>
+                <img [src]="detalleComprobanteUrl()!" class="detalle-img" alt="Comprobante de pago" />
+                <a [href]="detalleComprobanteUrl()!" target="_blank" rel="noopener" class="modal-link">
+                    Abrir en nueva pestaña
+                </a>
+                } @else {
+                <div class="detalle-sin-comprobante">Sin comprobante</div>
+                }
+            </div>
+
+        </div>
+
+        <!-- Acciones -->
+        <div class="detalle-actions">
+            @if (p.estado !== 'validado') {
+            <button class="btn-accion btn-accion--approve" [disabled]="updatingId() === p.id"
+                (click)="updateEstado(p.id, 'validado')">
+                @if (updatingId() === p.id) { <span class="btn-spinner"></span> }
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Validar participación
+            </button>
+            }
+            @if (p.estado !== 'rechazado') {
+            <button class="btn-accion btn-accion--reject" [disabled]="updatingId() === p.id"
+                (click)="updateEstado(p.id, 'rechazado')">
+                @if (updatingId() === p.id) { <span class="btn-spinner"></span> }
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Rechazar participación
+            </button>
+            }
+        </div>
+
+    </div>
+</div>
+}
+
 <!-- Modal comprobante -->
 @if (comprobanteUrl()) {
 <div class="modal-overlay" (click)="cerrarComprobante()">
     <div class="modal-box" (click)="$event.stopPropagation()">
         <button class="modal-close" (click)="cerrarComprobante()">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
         </button>
         <p class="modal-title">Comprobante de Pago</p>

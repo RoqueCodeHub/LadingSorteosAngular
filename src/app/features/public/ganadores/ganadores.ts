@@ -4,6 +4,25 @@ import {
   signal, inject, PLATFORM_ID,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
+
+interface GanadorApi {
+  id: number;
+  // Campos que devuelve el backend público
+  ganador_nombre?: string;
+  premio?: string;
+  sorteo_title?: string;
+  imagen?: string;
+  draw_date?: string;
+  // Campos legacy / alternativos
+  name?: string;
+  prize?: string;
+  raffle?: { title: string };
+  raffle_title?: string;
+  ticket_number?: string;
+  photo_url?: string;
+}
 
 export interface Ganador {
   id: number;
@@ -24,10 +43,11 @@ export interface Ganador {
 export class GanadoresComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http       = inject(HttpClient);
 
   @ViewChild('sliderWrapper') wrapperRef!: ElementRef<HTMLDivElement>;
 
-  readonly GAP = 24; // px entre cards
+  readonly GAP = 24;
 
   currentIndex = signal(0);
   cardWidth    = signal(0);
@@ -35,58 +55,8 @@ export class GanadoresComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private autoInterval: ReturnType<typeof setInterval> | null = null;
 
-  ganadores: Ganador[] = [
-    {
-      id: 1,
-      nombre: 'María G.',
-      premio: 'Auto Toyota Corolla 2024',
-      sorteo: 'Gran Premio Automovilístico',
-      fecha: '12 Ene 2026',
-      avatar: 'https://i.pravatar.cc/150?img=47',
-    },
-    {
-      id: 2,
-      nombre: 'Carlos M.',
-      premio: 'Viaje a Europa (2 personas)',
-      sorteo: 'Sorteo Viajes Internacionales',
-      fecha: '05 Ene 2026',
-      avatar: 'https://i.pravatar.cc/150?img=12',
-    },
-    {
-      id: 3,
-      nombre: 'Ana R.',
-      premio: 'S/ 50,000 en efectivo',
-      sorteo: 'Sorteo Fondo de Inversión',
-      fecha: '28 Dic 2025',
-      avatar: 'https://i.pravatar.cc/150?img=32',
-    },
-    {
-      id: 4,
-      nombre: 'Luis P.',
-      premio: 'iPhone 16 Pro Max + AirPods',
-      sorteo: 'Sorteo Tech Premium',
-      fecha: '20 Dic 2025',
-      avatar: 'https://i.pravatar.cc/150?img=67',
-    },
-    {
-      id: 5,
-      nombre: 'Rosa T.',
-      premio: 'Departamento en Miraflores',
-      sorteo: 'Gran Sorteo Inmobiliario',
-      fecha: '15 Dic 2025',
-      avatar: 'https://i.pravatar.cc/150?img=44',
-    },
-    {
-      id: 6,
-      nombre: 'Jorge V.',
-      premio: 'Moto Honda CBR 600',
-      sorteo: 'Sorteo Sport Edition',
-      fecha: '01 Dic 2025',
-      avatar: 'https://i.pravatar.cc/150?img=52',
-    },
-  ];
+  ganadores: Ganador[] = [];
 
-  // ── Computed ──────────────────────────────────────────────
   get maxIndex(): number {
     return Math.max(0, this.ganadores.length - this.visibleCount());
   }
@@ -103,8 +73,8 @@ export class GanadoresComponent implements OnInit, OnDestroy, AfterViewInit {
     return Array.from({ length: this.maxIndex + 1 }, (_, i) => i);
   }
 
-  // ── Lifecycle ─────────────────────────────────────────────
   ngOnInit(): void {
+    this.cargarGanadores();
     this.startAutoSlide();
   }
 
@@ -116,7 +86,45 @@ export class GanadoresComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stopAutoSlide();
   }
 
-  // ── Resize ────────────────────────────────────────────────
+  private cargarGanadores(): void {
+    this.http
+      .get<{ data: GanadorApi[] } | GanadorApi[]>(`${environment.apiUrl}/ganadores`)
+      .subscribe({
+        next: (res) => {
+          const list: GanadorApi[] = Array.isArray(res)
+            ? res
+            : ((res as { data: GanadorApi[] }).data ?? []);
+          this.ganadores = list.map(g => this.mapear(g));
+          this.updateDimensions();
+        },
+        error: () => {}
+      });
+  }
+
+  private mapear(g: GanadorApi): Ganador {
+    return {
+      id:     g.id,
+      nombre: g.ganador_nombre ?? g.name ?? '',
+      premio: g.premio ?? g.prize ?? '',
+      sorteo: g.sorteo_title ?? g.raffle?.title ?? g.raffle_title ?? '',
+      fecha:  this.formatDate(g.draw_date ?? ''),
+      avatar: this.storageUrl(g.imagen ?? g.photo_url ?? ''),
+    };
+  }
+
+  private storageUrl(path: string): string {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    const base = environment.apiUrl.replace(/\/api\/v\d+.*$/, '');
+    return `${base}${path}`;
+  }
+
+  private formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const d = new Date(dateStr.replace(' ', 'T'));
+    return d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
   @HostListener('window:resize')
   onResize(): void {
     this.updateDimensions();
@@ -137,7 +145,6 @@ export class GanadoresComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  // ── Navegación ────────────────────────────────────────────
   prev(): void {
     this.currentIndex.update(i => Math.max(0, i - 1));
     this.resetAutoSlide();
@@ -152,7 +159,6 @@ export class GanadoresComponent implements OnInit, OnDestroy, AfterViewInit {
     this.resetAutoSlide();
   }
 
-  // ── Auto slide ────────────────────────────────────────────
   private startAutoSlide(): void {
     this.autoInterval = setInterval(() => this.next(), 5000);
   }

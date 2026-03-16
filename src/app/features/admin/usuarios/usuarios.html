@@ -16,29 +16,45 @@
 <div class="stats-row">
     <div class="stat-chip">
         <span class="stat-chip-label">Total</span>
-        <span class="stat-chip-value">{{ usuarios.length }}</span>
+        <span class="stat-chip-value">{{ meta().total }}</span>
     </div>
     <div class="stat-chip stat-chip--success">
         <span class="stat-chip-label">Activos</span>
-        <span class="stat-chip-value">{{ totalActivos }}</span>
+        <span class="stat-chip-value">{{ activosCount() }}</span>
     </div>
     <div class="stat-chip stat-chip--danger">
         <span class="stat-chip-label">Inactivos</span>
-        <span class="stat-chip-value">{{ totalInactivos }}</span>
+        <span class="stat-chip-value">{{ inactivosCount() }}</span>
     </div>
 </div>
 
-<!-- Search -->
-<div class="search-bar">
-    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-    </svg>
-    <input type="text" placeholder="Buscar por nombre, email o rol..." (input)="onBuscar($event)" />
+<!-- Filtros -->
+<div class="filters-bar">
+    <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" placeholder="Buscar por nombre, email o rol..."
+            [value]="filtroQ" (input)="onBuscar($any($event.target).value)" />
+    </div>
+
+    <select class="filter-select" [(ngModel)]="perPage" (change)="onPerPageChange()" name="perPage">
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="25">25 por página</option>
+    </select>
 </div>
 
 <!-- Table -->
 <div class="table-card">
+
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <span>Cargando usuarios...</span>
+    </div>
+    } @else {
+
     <div class="table-wrapper">
         <table class="data-table">
             <thead>
@@ -53,7 +69,7 @@
                 </tr>
             </thead>
             <tbody>
-                @for (u of usuariosFiltrados; track u.id) {
+                @for (u of usuarios(); track u.id) {
                 <tr>
                     <td class="td-id">{{ u.id }}</td>
                     <td>
@@ -65,9 +81,9 @@
                     <td class="td-email">{{ u.email }}</td>
                     <td>
                         <span class="badge"
-                            [class.badge--admin]="u.rol === 'Admin'"
-                            [class.badge--operador]="u.rol === 'Operador'"
-                            [class.badge--visor]="u.rol === 'Visor'">
+                            [class.badge--admin]="u.rol === 'Admin' || u.rol === 'super_admin'"
+                            [class.badge--operador]="u.rol === 'Operador' || u.rol === 'admin'"
+                            [class.badge--visor]="u.rol === 'Visor' || u.rol === 'user'">
                             {{ u.rol }}
                         </span>
                     </td>
@@ -76,7 +92,7 @@
                             {{ u.activo ? '● Activo' : '○ Inactivo' }}
                         </span>
                     </td>
-                    <td class="td-date">{{ u.created_at | date:'dd/MM/yyyy' }}</td>
+                    <td class="td-date">{{ u.created_at.slice(0, 10) }}</td>
                     <td>
                         <div class="actions">
                             <button class="action-btn action-btn--edit" title="Editar">
@@ -103,4 +119,33 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Paginación -->
+    @if (meta().last_page > 1) {
+    <div class="pagination">
+        <button class="page-btn" [disabled]="meta().current_page === 1"
+            (click)="load(meta().current_page - 1)">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+        @for (page of pages; track page) {
+        <button class="page-btn" [class.page-btn--active]="page === meta().current_page"
+            (click)="load(page)">{{ page }}</button>
+        }
+        <button class="page-btn" [disabled]="meta().current_page === meta().last_page"
+            (click)="load(meta().current_page + 1)">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+        <span class="page-info">
+            Página {{ meta().current_page }} de {{ meta().last_page }}
+            &nbsp;·&nbsp; {{ meta().total }} registros
+        </span>
+    </div>
+    }
+
+    }<!-- /else loading -->
+
 </div>

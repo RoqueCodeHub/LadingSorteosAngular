@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { CountdownComponent } from '../countdown/countdown';
 import { EventosComponent } from '../eventos/eventos';
 import { ConsultaTicketComponent } from '../consulta-ticket/consulta-ticket';
@@ -14,7 +15,7 @@ interface SlideItem {
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, CountdownComponent, EventosComponent, ConsultaTicketComponent, GanadoresComponent, SponsorsComponent, RedesSocialesComponent],
+  imports: [CommonModule, RouterLink, CountdownComponent, EventosComponent, ConsultaTicketComponent, GanadoresComponent, RedesSocialesComponent],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -24,9 +25,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   slides: SlideItem[] = [
     {
-      image: 'assets/img/efectivo.png',
-      title: 'Premios en efectivo',
-      subtitle: 'premios desde S/.100.00 soles por ¡EVENTO!.',
+      image: 'assets/img/iphone.png',
+      title: 'Gran Sorteo de Iphone 17 y Dinero en Efectivo',
+      subtitle: 'premios desde S/ 50.00 soles por ¡EVENTO!.',
     },
     {
       image: 'assets/img/navi1.png',
@@ -65,5 +66,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.currentSlide.set(index);
     this.stopSlider();
     this.startSlider();
+  }
+
+  scrollToEventos(): void {
+    const el = document.getElementById('seccion-eventos');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 }

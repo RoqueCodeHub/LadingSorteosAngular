@@ -71,7 +71,9 @@
                             <circle cx="12" cy="12" r="6"  stroke-width="2" />
                             <circle cx="12" cy="12" r="2"  stroke-width="2" />
                         </svg>
-                        <span class="meta-title">META: SORTEO PRINCIPAL</span>
+                        <span class="meta-title" [title]="sorteoNombre()">
+                            META: {{ sorteoNombre() | uppercase }}
+                        </span>
                     </div>
                     <span class="meta-percent">{{ ticketsPorcentaje }}%</span>
                 </div>
@@ -84,7 +86,7 @@
                 <!-- Texto informativo -->
                 <p class="meta-info">
                     Faltan <strong>{{ ticketsFaltantes.toLocaleString() }}</strong> tickets para llegar
-                    a la meta de <strong class="meta-info-accent">{{ ticketsMeta.toLocaleString() }}</strong>.
+                    a la meta de <strong class="meta-info-accent">{{ ticketsMeta().toLocaleString() }}</strong>.
                 </p>
 
                 <!-- Botón CTA -->

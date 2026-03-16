@@ -1,0 +1,423 @@
+﻿[33mÔØ»[39m Building...
+[32mÔ£ö[39m Building...
+Application bundle generation failed. [2.973 seconds] - 2026-03-15T16:56:33.256Z
+
+node.exe : [1m[33m[33mÔû▓ 
+[43;33m[[43;30mWARNING[43;
+33m][0m [1mNG8113: 
+SponsorsComponent is not 
+used within the template of 
+HomeComponent[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+En línea: 1 Carácter: 1
++ & 
+"C:\nvm4w\nodejs/node.exe" "C
+:\nvm4w\nodejs/node_modules/n
+pm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecifi    ed: 
+([1m[33m[33    
+mÔ...r-compiler][    
+0m:String) [], Rem    
+oteException
+    + FullyQualifiedEr    
+rorId : NativeComm    
+andError
+ 
+
+    src/app/features/public/h
+ome/home.ts:17:109:
+[37m      17 Ôöé ...t, 
+GanadoresComponent, 
+[32mSponsorsComponent[37m, 
+RedesSocialesComponent],
+         ÔòÁ                 
+          
+[32m~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41
+;97mERROR[41;31m][0m 
+[1mTS2339: Property 
+'pQuery' does not exist on 
+type 'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:145:33
+:
+[37m      145 Ôöé           
+              
+[value]="[32mpQuery[37m()"
+          ÔòÁ                
+                  
+[32m~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'onPQuery' does not 
+exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:146:33
+:
+[37m      146 Ôöé           
+              (input)="[32mo
+nPQuery[37m($event)"
+          ÔòÁ                
+                  
+[32m~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pBuscando' does 
+not exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:149:25
+:
+[37m      149 Ôöé           
+          @if 
+([32mpBuscando[37m()) {
+          ÔòÁ                
+          [32m~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pQuery' does not 
+exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:151:32
+:
+[37m      151 Ôöé           
+          } @else if 
+([32mpQuery[37m()) {
+          ÔòÁ                
+                 
+[32m~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2551: 
+Property 'limpiarBusquedaP' 
+does not exist on type 
+'AdminGanadores'. Did you 
+mean 'limpiarBusqueda'?[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:152:78
+:
+[37m      152 Ôöé 
+...ss="p-search-clear" (click
+)="[32mlimpiarBusquedaP[37m
+()" title="Limpiar">
+          ÔòÁ                
+                 
+[32m~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pDropdownVisible' 
+does not exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:161:21
+:
+[37m      161 Ôöé           
+      @if ([32mpDropdownVisi
+ble[37m() && 
+pResultados().length >...
+          ÔòÁ                
+      
+[32m~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pResultados' does 
+not exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:161:43
+:
+[37m      161 Ôöé ...       
+    @if (pDropdownVisible() 
+&& [32mpResultados[37m().le
+ngth > 0) {
+          ÔòÁ                
+                          
+[32m~~~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pResultados' does 
+not exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:163:31
+:
+[37m      163 Ôöé           
+          @for (p of 
+[32mpResultados[37m(); 
+track p.id) {
+          ÔòÁ                
+                
+[32m~~~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2551: 
+Property 
+'seleccionarParticipante' 
+does not exist on type 
+'AdminGanadores'. Did you 
+mean 'seleccionarParticipacio
+n'?[0m [1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:164:75
+:
+[37m      164 Ôöé ...on" 
+class="p-dropdown-item" (clic
+k)="[32mseleccionarParticipa
+nte[37m(p)">
+          ÔòÁ                
+                         [32
+m~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pTickets' does not 
+exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:183:21
+:
+[37m      183 Ôöé           
+      @if 
+([32mpTickets[37m().length 
+> 0) {
+          ÔòÁ                
+      [32m~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'pTickets' does not 
+exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:187:35
+:
+[37m      187 Ôöé           
+              @for (t of 
+[32mpTickets[37m(); track 
+t) {
+          ÔòÁ                
+                    
+[32m~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR
+[41;31m][0m [1mTS2339: 
+Property 'sorteos' does not 
+exist on type 
+'AdminGanadores'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/features/admin/ga
+nadores/ganadores.html:224:35
+:
+[37m      224 Ôöé           
+              @for (s of 
+[32msorteos[37m; track 
+s.id) {
+          ÔòÁ                
+                    
+[32m~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+AdminGanadores.
+
+    src/app/features/admin/ga
+nadores/ganadores.ts:60:17:
+[37m      60 Ôöé     
+templateUrl: 
+[32m'./ganadores.html'[37m,
+         ÔòÁ                 
+ [32m~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m

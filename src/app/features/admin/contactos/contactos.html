@@ -1,0 +1,204 @@
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Contactos</h1>
+        <p class="page-subtitle">Información de contacto visible en la landing</p>
+    </div>
+    <button class="btn-primary" (click)="abrirModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nuevo Contacto
+    </button>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-chip">
+        <span class="stat-chip-label">Total</span>
+        <span class="stat-chip-value">{{ contactos.length }}</span>
+    </div>
+    <div class="stat-chip stat-chip--success">
+        <span class="stat-chip-label">Activos</span>
+        <span class="stat-chip-value">{{ totalActivos }}</span>
+    </div>
+    <div class="stat-chip stat-chip--warning">
+        <span class="stat-chip-label">Inactivos</span>
+        <span class="stat-chip-value">{{ totalInactivos }}</span>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="table-card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tipo</th>
+                    <th>Etiqueta</th>
+                    <th>Valor / URL</th>
+                    <th>Orden</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (isLoading()) {
+                <tr><td colspan="7" class="td-empty">Cargando...</td></tr>
+                } @else {
+                    @for (c of contactos; track c.id) {
+                    <tr>
+                        <td class="td-id">{{ c.id }}</td>
+                        <td>
+                            <span class="tipo-badge tipo-badge--{{ c.tipo }}">{{ tipoLabel(c.tipo) }}</span>
+                        </td>
+                        <td class="td-etiqueta">{{ c.etiqueta }}</td>
+                        <td class="td-valor">{{ c.valor }}</td>
+                        <td class="td-orden">{{ c.orden }}</td>
+                        <td>
+                            <span class="badge" [class.badge--activo]="c.activo" [class.badge--cancelado]="!c.activo">
+                                {{ c.activo ? '● Activo' : '◌ Inactivo' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="action-btn action-btn--edit" title="Editar" (click)="abrirModalEditar(c)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button class="action-btn action-btn--delete" title="Eliminar" (click)="abrirConfirmDelete(c)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @empty {
+                    <tr><td colspan="7" class="td-empty">No hay contactos registrados</td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Crear / Editar -->
+@if (isModalOpen()) {
+<div class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">{{ editandoId() ? 'Editar Contacto' : 'Nuevo Contacto' }}</h3>
+            <button class="btn-close" (click)="cerrarModal()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form [formGroup]="form" (ngSubmit)="guardar()" class="form-grid">
+
+                <!-- Tipo -->
+                <div class="form-group">
+                    <label>Tipo de canal <span class="req">*</span></label>
+                    <select formControlName="tipo"
+                        [class.invalid]="form.get('tipo')?.invalid && form.get('tipo')?.touched">
+                        @for (t of tipos; track t.value) {
+                        <option [value]="t.value">{{ t.label }}</option>
+                        }
+                    </select>
+                    @if (fe('tipo')) { <span class="field-error">{{ fe('tipo') }}</span> }
+                </div>
+
+                <!-- Orden -->
+                <div class="form-group">
+                    <label>Orden de visualización</label>
+                    <input type="number" formControlName="orden" min="0" placeholder="0" />
+                    @if (fe('orden')) { <span class="field-error">{{ fe('orden') }}</span> }
+                </div>
+
+                <!-- Etiqueta -->
+                <div class="form-group col-span-2">
+                    <label>Etiqueta (texto visible) <span class="req">*</span></label>
+                    <input type="text" formControlName="etiqueta" placeholder="Ej: +51 983 379 056"
+                        [class.invalid]="form.get('etiqueta')?.invalid && form.get('etiqueta')?.touched" />
+                    @if (fe('etiqueta')) { <span class="field-error">{{ fe('etiqueta') }}</span> }
+                </div>
+
+                <!-- Valor / URL -->
+                <div class="form-group col-span-2">
+                    <label>Valor / URL <span class="req">*</span></label>
+                    <input type="text" formControlName="valor"
+                        placeholder="Ej: https://wa.me/51983379056 o mailto:correo@gmail.com"
+                        [class.invalid]="form.get('valor')?.invalid && form.get('valor')?.touched" />
+                    <small class="form-hint">Para WhatsApp: https://wa.me/51XXXXXXXXX · Para correo: mailto:correo&#64;gmail.com</small>
+                    @if (fe('valor')) { <span class="field-error">{{ fe('valor') }}</span> }
+                </div>
+
+                <!-- Icono -->
+                <div class="form-group">
+                    <label>Icono (nombre)</label>
+                    <input type="text" formControlName="icono" placeholder="Ej: whatsapp, mail, instagram" />
+                    @if (fe('icono')) { <span class="field-error">{{ fe('icono') }}</span> }
+                </div>
+
+                <!-- Activo -->
+                <div class="form-group form-group--check">
+                    <label class="check-label">
+                        <input type="checkbox" formControlName="activo" class="check-input" />
+                        <span>Visible en la landing</span>
+                    </label>
+                </div>
+
+                <div class="modal-footer col-span-2">
+                    <button type="button" class="btn-cancel" (click)="cerrarModal()" [disabled]="isSaving()">Cancelar</button>
+                    <button type="submit" class="btn-submit" [disabled]="form.invalid || isSaving()">
+                        {{ isSaving() ? 'Guardando...' : (editandoId() ? 'Actualizar' : 'Crear Contacto') }}
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Modal Confirmar Eliminación -->
+@if (confirmDeleteId()) {
+<div class="modal-overlay">
+    <div class="modal-card modal-card--sm">
+        <div class="modal-header">
+            <h3 class="modal-title modal-title--danger">Eliminar Contacto</h3>
+            <button class="btn-close" (click)="cancelarEliminar()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body delete-body">
+            <div class="delete-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <p class="delete-msg">
+                ¿Eliminar el contacto <strong>{{ confirmDeleteLabel() }}</strong>?
+                Esta acción no se puede deshacer.
+            </p>
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="cancelarEliminar()" [disabled]="isDeleting()">Cancelar</button>
+                <button class="btn-delete" (click)="confirmarEliminar()" [disabled]="isDeleting()">
+                    {{ isDeleting() ? 'Eliminando...' : 'Sí, eliminar' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

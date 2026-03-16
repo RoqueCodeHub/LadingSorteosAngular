@@ -28,9 +28,9 @@ export class RedesSocialesComponent {
       handle: '@immusorteos',
       seguidores: '45.2K',
       descripcion: 'Fotos de premios, ganadores y sorteos en vivo.',
-      url: 'https://instagram.com',
+      url: 'https://www.instagram.com/immuganaya/',
       colorFrom: '#833ab4',
-      colorTo:   '#fd1d1d',
+      colorTo: '#fd1d1d',
     },
     {
       id: 2,
@@ -38,9 +38,9 @@ export class RedesSocialesComponent {
       handle: 'IMMU Sorteos',
       seguidores: '120K',
       descripcion: 'Comunidad oficial. Resultados y transmisiones en directo.',
-      url: 'https://facebook.com',
+      url: 'https://www.facebook.com/immuganaya',
       colorFrom: '#1877f2',
-      colorTo:   '#0d5dbf',
+      colorTo: '#0d5dbf',
     },
     {
       id: 3,
@@ -48,9 +48,9 @@ export class RedesSocialesComponent {
       handle: '@immusorteos',
       seguidores: '28.5K',
       descripcion: 'Videos cortos de sorteos y reacciones de ganadores.',
-      url: 'https://tiktok.com',
+      url: 'https://www.tiktok.com/@immuganaconmigoya',
       colorFrom: '#010101',
-      colorTo:   '#69c9d0',
+      colorTo: '#69c9d0',
     },
     {
       id: 4,
@@ -58,9 +58,9 @@ export class RedesSocialesComponent {
       handle: 'IMMU Sorteos Oficial',
       seguidores: '12.8K',
       descripcion: 'Sorteos en vivo y grabaciones completas de cada evento.',
-      url: 'https://youtube.com',
+      url: 'https://www.youtube.com/channel/UCFdTX0cU5lwRdCIZ3Wcvv7w',
       colorFrom: '#ff0000',
-      colorTo:   '#cc0000',
+      colorTo: '#cc0000',
     },
     {
       id: 5,
@@ -68,9 +68,9 @@ export class RedesSocialesComponent {
       handle: '+51 987 654 321',
       seguidores: '5,200 miembros',
       descripcion: 'Grupo oficial para notificaciones y atención al cliente.',
-      url: 'https://wa.me/51987654321',
+      url: 'https://chat.whatsapp.com/Bp83PR22nh3JcsGg9V2zMq',
       colorFrom: '#25d366',
-      colorTo:   '#128c7e',
+      colorTo: '#128c7e',
     },
     {
       id: 6,
@@ -80,7 +80,7 @@ export class RedesSocialesComponent {
       descripcion: 'Noticias en tiempo real y anuncios de nuevos sorteos.',
       url: 'https://x.com',
       colorFrom: '#14171a',
-      colorTo:   '#657786',
+      colorTo: '#657786',
     },
   ];
 }

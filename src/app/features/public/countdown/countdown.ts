@@ -1,11 +1,22 @@
-import { Component, OnInit, OnDestroy, signal, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 interface CountdownValue {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
+}
+
+interface SorteoApi {
+  id: number;
+  title: string;
+  total_tickets: number;
+  sold_tickets?: number;
+  draw_date: string;
+  status: string;
 }
 
 @Component({
@@ -17,25 +28,29 @@ interface CountdownValue {
 })
 export class CountdownComponent implements OnInit, OnDestroy {
 
-  // Configurable desde el padre — por defecto 7 días desde ahora
-  @Input() targetDate: Date = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  private http = inject(HttpClient);
 
-  // Datos del sorteo (serán dinámicos cuando conectes la API)
-  @Input() ticketsMeta     = 5000;
-  @Input() ticketsVendidos = 1240;
+  countdown     = signal<CountdownValue>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  sorteoNombre  = signal('SORTEO PRINCIPAL');
+  ticketsMeta   = signal(0);
+  ticketsVendidos = signal(0);
+  cargado       = signal(false);
 
-  countdown = signal<CountdownValue>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  private targetDate: Date = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   private countdownInterval: ReturnType<typeof setInterval> | null = null;
 
   get ticketsPorcentaje(): number {
-    return Math.min(100, Math.round((this.ticketsVendidos / this.ticketsMeta) * 100));
+    const meta = this.ticketsMeta();
+    if (meta === 0) return 0;
+    return Math.min(100, Math.round((this.ticketsVendidos() / meta) * 100));
   }
 
   get ticketsFaltantes(): number {
-    return this.ticketsMeta - this.ticketsVendidos;
+    return Math.max(0, this.ticketsMeta() - this.ticketsVendidos());
   }
 
   ngOnInit(): void {
+    this.cargarSorteoActivo();
     this.updateCountdown();
     this.countdownInterval = setInterval(() => this.updateCountdown(), 1000);
   }
@@ -45,6 +60,34 @@ export class CountdownComponent implements OnInit, OnDestroy {
       clearInterval(this.countdownInterval);
       this.countdownInterval = null;
     }
+  }
+
+  private cargarSorteoActivo(): void {
+    this.http
+      .get<{ data: SorteoApi[] } | SorteoApi[]>(`${environment.apiUrl}/raffles`)
+      .subscribe({
+        next: (res) => {
+          const lista: SorteoApi[] = Array.isArray(res)
+            ? res
+            : ((res as { data: SorteoApi[] }).data ?? []);
+
+          // Prioridad: activo → pendiente → primero de la lista
+          const sorteo =
+            lista.find(s => s.status === 'active') ??
+            lista.find(s => s.status === 'pending') ??
+            lista[0];
+
+          if (!sorteo) return;
+
+          this.sorteoNombre.set(sorteo.title);
+          this.ticketsMeta.set(sorteo.total_tickets);
+          this.ticketsVendidos.set(sorteo.sold_tickets ?? 0);
+          this.targetDate = new Date(sorteo.draw_date.replace(' ', 'T'));
+          this.cargado.set(true);
+          this.updateCountdown();
+        },
+        error: () => { this.cargado.set(true); }
+      });
   }
 
   private updateCountdown(): void {

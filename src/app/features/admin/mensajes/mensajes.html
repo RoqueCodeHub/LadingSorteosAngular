@@ -1,0 +1,191 @@
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Mensajes</h1>
+        <p class="page-subtitle">Mensajes recibidos desde el formulario de contacto</p>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-chip">
+        <span class="stat-chip-label">Total</span>
+        <span class="stat-chip-value">{{ mensajes.length }}</span>
+    </div>
+    <div class="stat-chip stat-chip--warning">
+        <span class="stat-chip-label">No leídos</span>
+        <span class="stat-chip-value">{{ totalNoLeidos }}</span>
+    </div>
+    <div class="stat-chip stat-chip--success">
+        <span class="stat-chip-label">Leídos</span>
+        <span class="stat-chip-value">{{ totalLeidos }}</span>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="table-card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Remitente</th>
+                    <th>Asunto</th>
+                    <th>Celular</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (isLoading()) {
+                <tr><td colspan="7" class="td-empty">Cargando mensajes...</td></tr>
+                } @else {
+                    @for (m of mensajes; track m.id) {
+                    <tr [class.row--noleido]="!m.leido">
+                        <td class="td-id">{{ m.id }}</td>
+                        <td>
+                            <div class="remitente-cell">
+                                <div class="remitente-avatar" [class.avatar--noleido]="!m.leido">
+                                    {{ m.nombre.charAt(0).toUpperCase() }}
+                                </div>
+                                <div class="remitente-info">
+                                    <span class="remitente-nombre" [class.text--bold]="!m.leido">{{ m.nombre }}</span>
+                                    <span class="remitente-correo">{{ m.correo }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="td-asunto" [class.text--bold]="!m.leido">{{ m.asunto }}</td>
+                        <td class="td-celular">{{ m.celular ?? '—' }}</td>
+                        <td class="td-date">{{ m.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td>
+                            @if (m.leido) {
+                            <span class="badge badge--leido">● Leído</span>
+                            } @else {
+                            <span class="badge badge--noleido">◉ Nuevo</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="action-btn action-btn--view" title="Ver mensaje" (click)="verDetalle(m)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </button>
+                                @if (!m.leido) {
+                                <button class="action-btn action-btn--read" title="Marcar como leído" (click)="marcarLeido(m)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </button>
+                                }
+                                <button class="action-btn action-btn--delete" title="Eliminar" (click)="abrirConfirmDelete(m)">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    @empty {
+                    <tr><td colspan="7" class="td-empty">No hay mensajes recibidos</td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Ver Detalle -->
+@if (detalle()) {
+<div class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">Mensaje de {{ detalle()!.nombre }}</h3>
+            <button class="btn-close" (click)="cerrarDetalle()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-field">
+                    <span class="detail-label">Nombre</span>
+                    <span class="detail-value">{{ detalle()!.nombre }}</span>
+                </div>
+                <div class="detail-field">
+                    <span class="detail-label">Correo</span>
+                    <a [href]="'mailto:' + detalle()!.correo" class="detail-link">{{ detalle()!.correo }}</a>
+                </div>
+                <div class="detail-field">
+                    <span class="detail-label">Celular</span>
+                    <span class="detail-value">{{ detalle()!.celular ?? '—' }}</span>
+                </div>
+                <div class="detail-field">
+                    <span class="detail-label">Fecha</span>
+                    <span class="detail-value">{{ detalle()!.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="detail-field col-span-2">
+                    <span class="detail-label">Asunto</span>
+                    <span class="detail-value detail-asunto">{{ detalle()!.asunto }}</span>
+                </div>
+                <div class="detail-field col-span-2">
+                    <span class="detail-label">Mensaje</span>
+                    <p class="detail-mensaje">{{ detalle()!.mensaje }}</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="cerrarDetalle()">Cerrar</button>
+                <button class="btn-delete" (click)="abrirConfirmDelete(detalle()!); cerrarDetalle()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Modal Confirmar Eliminación -->
+@if (confirmDeleteId()) {
+<div class="modal-overlay">
+    <div class="modal-card modal-card--sm">
+        <div class="modal-header">
+            <h3 class="modal-title modal-title--danger">Eliminar Mensaje</h3>
+            <button class="btn-close" (click)="cancelarEliminar()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body delete-body">
+            <div class="delete-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <p class="delete-msg">
+                ¿Eliminar el mensaje de <strong>{{ confirmDeleteNombre() }}</strong>?
+                Esta acción no se puede deshacer.
+            </p>
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="cancelarEliminar()" [disabled]="isDeleting()">Cancelar</button>
+                <button class="btn-delete" (click)="confirmarEliminar()" [disabled]="isDeleting()">
+                    {{ isDeleting() ? 'Eliminando...' : 'Sí, eliminar' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+}

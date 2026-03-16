@@ -84,6 +84,26 @@ export const routes: Routes = [
                 title: 'Participantes - Admin'
             },
             {
+                path: 'ganadores',
+                loadComponent: () => import('./features/admin/ganadores/ganadores').then(m => m.AdminGanadores),
+                title: 'Ganadores - Admin'
+            },
+            {
+                path: 'promociones',
+                loadComponent: () => import('./features/admin/promociones/promociones').then(m => m.Promociones),
+                title: 'Promociones - Admin'
+            },
+            {
+                path: 'contactos',
+                loadComponent: () => import('./features/admin/contactos/contactos').then(m => m.AdminContactos),
+                title: 'Contactos - Admin'
+            },
+            {
+                path: 'mensajes',
+                loadComponent: () => import('./features/admin/mensajes/mensajes').then(m => m.AdminMensajes),
+                title: 'Mensajes - Admin'
+            },
+            {
                 path: '',
                 redirectTo: 'dashboard',
                 pathMatch: 'full'
