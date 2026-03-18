@@ -1,5 +1,5 @@
 // src/app/shared/components/header/header.component.ts
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 interface NavLink {
@@ -19,8 +19,16 @@ interface NavLink {
   styleUrl: './header.css',
 })
 export class HeaderComponent {
-  // Input opcional (por si más adelante quieres mostrar diferente si está logueado)
   isLoggedIn = input<boolean>(false);
+  menuOpen = signal(false);
+
+  toggleMenu() {
+    this.menuOpen.update(v => !v);
+  }
+
+  closeMenu() {
+    this.menuOpen.set(false);
+  }
 
   // Array de enlaces – aquí defines TODO el menú público
   navLinks: NavLink[] = [
