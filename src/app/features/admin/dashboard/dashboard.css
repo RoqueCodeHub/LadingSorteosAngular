@@ -246,3 +246,81 @@
 
 .meta-label { font-size: 0.8rem; color: #4b7a80; }
 .meta-value { font-size: 0.8rem; color: #9AD2D9; font-weight: 600; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    :host {
+        gap: 18px;
+    }
+
+    .dash-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .user-name {
+        font-size: 1.4rem;
+    }
+
+    .header-right {
+        gap: 10px;
+    }
+
+    .clock-badge {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.875rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .user-name {
+        font-size: 1.2rem;
+    }
+}

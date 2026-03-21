@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { AuthService, User } from '../../../core/auth/auth';
 
@@ -10,8 +10,6 @@ import { AuthService, User } from '../../../core/auth/auth';
 })
 export class Dashboard implements OnInit, OnDestroy {
     user: User | null = null;
-    currentTime = signal(new Date());
-    private clockInterval: ReturnType<typeof setInterval> | null = null;
     private authService = inject(AuthService);
 
     stats = [
@@ -30,14 +28,9 @@ export class Dashboard implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.user = this.authService.getUser();
-        this.clockInterval = setInterval(() => {
-            this.currentTime.set(new Date());
-        }, 1000);
     }
 
-    ngOnDestroy(): void {
-        if (this.clockInterval) clearInterval(this.clockInterval);
-    }
+    ngOnDestroy(): void {}
 
     get greeting(): string {
         const hour = new Date().getHours();

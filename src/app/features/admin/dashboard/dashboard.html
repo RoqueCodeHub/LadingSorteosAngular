@@ -5,13 +5,6 @@
         <h1 class="user-name">{{ user?.nombre ?? 'Administrador' }}</h1>
     </div>
     <div class="header-right">
-        <div class="clock-badge">
-            <svg class="clock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {{ currentTime() | date:'HH:mm:ss' }}
-        </div>
         <div class="user-avatar">
             {{ (user?.nombre ?? 'A').charAt(0).toUpperCase() }}
         </div>
