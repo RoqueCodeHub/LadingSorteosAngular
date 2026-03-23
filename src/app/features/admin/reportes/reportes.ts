@@ -1,49 +1,139 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { Component, signal, computed, inject, OnInit } from '@angular/core';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
-interface Reporte {
+interface ReporteRow {
     id: number;
-    tipo: string;
-    descripcion: string;
+    usuario: string;
+    documento: string;
+    sorteo: string;
+    monto: number;
+    cantidad_tickets: number;
+    metodo: string;
     fecha: string;
-    generado_por: string;
-    estado: 'completado' | 'procesando' | 'error';
+    estado: string;
+}
+
+// Interfaz actualizada con los nuevos campos
+interface ClienteRow {
+    id: number;
+    nombres: string;
+    apellidos: string;
+    documento: string;
+    correo: string;
+    celular: string;
+    departamento: string;
+    provincia: string;
+    distrito: string;
+    fecha_registro: string;
 }
 
 @Component({
     selector: 'app-reportes',
     standalone: true,
-    imports: [CommonModule, DatePipe],
+    imports: [CommonModule, DatePipe, DecimalPipe, FormsModule],
     templateUrl: './reportes.html',
     styleUrl: './reportes.css'
 })
-export class Reportes {
-    busqueda = signal('');
+export class Reportes implements OnInit {
+    private http = inject(HttpClient);
+    private apiUrl = environment.apiUrl;
 
-    reportes: Reporte[] = [
-        { id: 1, tipo: 'Ventas',    descripcion: 'Reporte mensual de ventas — Enero 2026',    fecha: '2026-01-31', generado_por: 'Sistema',           estado: 'completado' },
-        { id: 2, tipo: 'Usuarios',  descripcion: 'Nuevos registros — Febrero 2026',            fecha: '2026-02-15', generado_por: 'Super Administrador', estado: 'completado' },
-        { id: 3, tipo: 'Sorteos',   descripcion: 'Resultados del Sorteo #001',                 fecha: '2026-02-20', generado_por: 'Super Administrador', estado: 'completado' },
-        { id: 4, tipo: 'Finanzas',  descripcion: 'Reporte financiero mensual — Febrero 2026',  fecha: '2026-02-28', generado_por: 'Sistema',           estado: 'procesando' },
-        { id: 5, tipo: 'Sorteos',   descripcion: 'Participantes inscritos — Sorteo Marzo',     fecha: '2026-02-28', generado_por: 'Super Administrador', estado: 'completado' },
-        { id: 6, tipo: 'Usuarios',  descripcion: 'Usuarios inactivos Q1 2026',                 fecha: '2026-02-27', generado_por: 'Sistema',           estado: 'error'      },
-    ];
+    vistaActual = signal<'ventas' | 'clientes'>('ventas');
 
-    get reportesFiltrados(): Reporte[] {
-        const q = this.busqueda().toLowerCase();
-        if (!q) return this.reportes;
-        return this.reportes.filter(r =>
-            r.tipo.toLowerCase().includes(q) ||
-            r.descripcion.toLowerCase().includes(q) ||
-            r.generado_por.toLowerCase().includes(q)
-        );
+    filtros = { sorteoId: '', estado: '', fechaInicio: '', fechaFin: '', busqueda: '' };
+    filtroCliente = { texto: '' };
+
+    sorteosDisponibles = signal<any[]>([]);
+    reportes = signal<ReporteRow[]>([]);
+    clientes = signal<ClienteRow[]>([]);
+    isLoading = signal<boolean>(true);
+
+    totalRecaudado = computed(() => this.reportes().reduce((acc, r) => acc + (Number(r.monto) || 0), 0));
+    totalTickets = computed(() => this.reportes().reduce((acc, r) => acc + (Number(r.cantidad_tickets) || 0), 0));
+
+    get clientesFiltrados() {
+        const query = this.filtroCliente.texto.toLowerCase();
+        if (!query) return this.clientes();
+
+        return this.clientes().filter(c => {
+            const nombre = c.nombres ? c.nombres.toLowerCase() : '';
+            const apellidos = c.apellidos ? c.apellidos.toLowerCase() : '';
+            const doc = c.documento ? c.documento.toLowerCase() : '';
+            // Ahora también busca por apellidos
+            return nombre.includes(query) || apellidos.includes(query) || doc.includes(query);
+        });
     }
 
-    get totalCompletados(): number { return this.reportes.filter(r => r.estado === 'completado').length; }
-    get totalProcesando(): number  { return this.reportes.filter(r => r.estado === 'procesando').length; }
-    get totalErrores(): number     { return this.reportes.filter(r => r.estado === 'error').length; }
+    ngOnInit() {
+        this.cargarDatos();
+    }
 
-    onBuscar(event: Event): void {
-        this.busqueda.set((event.target as HTMLInputElement).value);
+    cargarDatos() {
+        this.isLoading.set(true);
+        let params = new HttpParams();
+        if (this.filtros.sorteoId) params = params.set('sorteoId', this.filtros.sorteoId);
+        if (this.filtros.estado) params = params.set('estado', this.filtros.estado);
+        if (this.filtros.fechaInicio) params = params.set('fechaInicio', this.filtros.fechaInicio);
+        if (this.filtros.fechaFin) params = params.set('fechaFin', this.filtros.fechaFin);
+        if (this.filtros.busqueda) params = params.set('busqueda', this.filtros.busqueda);
+
+        this.http.get<{ data: ReporteRow[], sorteos: any[], clientes: ClienteRow[] }>(`${this.apiUrl}/admin/reportes`, { params }).subscribe({
+            next: (response) => {
+                this.reportes.set(response.data || []);
+                this.clientes.set(response.clientes || []);
+                if (this.sorteosDisponibles().length === 0 && response.sorteos) {
+                    this.sorteosDisponibles.set(response.sorteos);
+                }
+                this.isLoading.set(false);
+            },
+            error: (err) => {
+                console.error('Error al cargar reportes', err);
+                alert('Hubo un problema de conexión con el servidor. Revisa la consola.');
+                this.isLoading.set(false);
+            }
+        });
+    }
+
+    aplicarFiltros() { this.cargarDatos(); }
+    limpiarFiltros() {
+        this.filtros = { sorteoId: '', estado: '', fechaInicio: '', fechaFin: '', busqueda: '' };
+        this.cargarDatos();
+    }
+
+    exportarDatos() {
+        if (this.vistaActual() === 'ventas') {
+            if (this.reportes().length === 0) return alert('No hay ventas para exportar.');
+
+            const headers = ['ID', 'Cliente', 'DNI/CE', 'Campaña', 'Monto (S/)', 'Cant. Tickets', 'Método Pago', 'Fecha', 'Estado'];
+            const data = this.reportes().map(r => [
+                r.id, `"${r.usuario}"`, r.documento, `"${r.sorteo}"`, r.monto, r.cantidad_tickets, `"${r.metodo}"`, r.fecha, r.estado
+            ]);
+            this.descargarCSV(headers, data, 'Reporte_Ventas');
+
+        } else {
+            if (this.clientesFiltrados.length === 0) return alert('No hay clientes para exportar.');
+
+            // Excel actualizado con ubicación y apellidos separados
+            const headers = ['ID', 'Nombres', 'Apellidos', 'DNI/CE', 'Correo', 'Celular', 'Departamento', 'Provincia', 'Distrito', 'Fecha de Registro'];
+            const data = this.clientesFiltrados.map(c => [
+                c.id, `"${c.nombres}"`, `"${c.apellidos}"`, c.documento, c.correo, c.celular, `"${c.departamento}"`, `"${c.provincia}"`, `"${c.distrito}"`, c.fecha_registro
+            ]);
+            this.descargarCSV(headers, data, 'Directorio_Clientes');
+        }
+    }
+
+    private descargarCSV(headers: string[], data: any[][], nombreArchivo: string) {
+        const csvContent = [headers.join(','), ...data.map(row => row.join(','))].join('\n');
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `${nombreArchivo}_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     }
 }

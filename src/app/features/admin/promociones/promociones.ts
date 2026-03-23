@@ -1,9 +1,10 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, signal, inject, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { environment } from '../../../../environments/environment';
-import { ToastService } from '../../../core/services/toast.service';
 
+// INTERFACES (Alineadas con tu PromocionController)
 interface Promo {
   id: number;
   sorteo_id: number;
@@ -11,6 +12,7 @@ interface Promo {
   nombre: string;
   cantidad_tickets: number;
   precio_promo: number | string;
+  precio_unitario?: number;
   fecha_inicio: string;
   fecha_fin: string;
   activo: boolean;
@@ -25,163 +27,216 @@ interface SorteoOpcion {
 @Component({
   selector: 'app-promociones',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, CommonModule],
   templateUrl: './promociones.html',
   styleUrl: './promociones.css',
 })
 export class Promociones implements OnInit {
-  private http  = inject(HttpClient);
-  private toast = inject(ToastService);
+  private http = inject(HttpClient);
+  private apiUrl = environment.apiUrl;
 
-  promos    = signal<Promo[]>([]);
-  sorteos   = signal<SorteoOpcion[]>([]);
+  // --- ESTADOS ---
+  promos = signal<Promo[]>([]);
+  sorteos = signal<SorteoOpcion[]>([]);
   isLoading = signal(true);
-  isSaving  = signal(false);
-  modalOpen = signal(false);
-  editandoId          = signal<number | null>(null);
-  confirmDeleteId     = signal<number | null>(null);
-  confirmDeleteNombre = signal('');
-  togglingId          = signal<number | null>(null);
+  isSaving = signal(false);
 
+  // --- FILTROS ---
   filtroSorteoId = '';
 
-  form = {
-    sorteo_id:         null as number | null,
-    nombre:            '',
-    cantidad_tickets:  1,
-    precio_promo:      0,
-    fecha_inicio:      '',
-    fecha_fin:         '',
-    activo:            true,
-  };
+  // --- VARIABLES DE FORMULARIO Y MODALES ---
+  promoActual: Partial<Promo> = {};
+  isEditMode = signal(false);
+  mostrarModal = signal(false);
+
+  mostrarModalEliminar = signal(false);
+  confirmDeleteId = signal<number | null>(null);
+  confirmDeleteNombre = signal('');
+
+  // --- ESTADÍSTICAS AUTOMÁTICAS ---
+  totalVigentes = computed(() => this.promos().filter(p => p.vigente).length);
+  totalInactivas = computed(() => this.promos().filter(p => !p.vigente).length);
 
   ngOnInit() {
-    this.loadSorteos();
-    this.load();
+    this.cargarSorteos();
+    this.cargarPromociones();
   }
 
-  load() {
-    this.isLoading.set(true);
-    const params: Record<string, string> = {};
-    if (this.filtroSorteoId) params['sorteo_id'] = this.filtroSorteoId;
+  // --- MÉTODOS DE COMUNICACIÓN CON LARAVEL (API) ---
 
-    this.http
-      .get<{ data: Promo[] }>(`${environment.apiUrl}/admin/promociones`, { params })
+  // 1. Cargar las opciones del selector de Sorteos
+  cargarSorteos() {
+    // Usamos el endpoint de raffles que ya tienes funcionando
+    this.http.get<{ data: SorteoOpcion[] }>(`${this.apiUrl}/admin/raffles`)
       .subscribe({
-        next:  (res) => { this.promos.set(res.data ?? []); this.isLoading.set(false); },
-        error: (err) => { this.toast.httpError(err); this.isLoading.set(false); },
+        next: (res) => this.sorteos.set(res.data),
+        error: (err) => console.error('Error cargando sorteos', err)
       });
   }
 
-  private loadSorteos() {
-    this.http
-      .get<{ data: SorteoOpcion[] }>(`${environment.apiUrl}/admin/raffles`, { params: { per_page: '100' } })
-      .subscribe({ next: (r) => this.sorteos.set(r.data ?? []) });
+  // 2. Cargar Promociones con filtro opcional
+  cargarPromociones() {
+    this.isLoading.set(true);
+    let url = `${this.apiUrl}/admin/promociones`;
+
+    if (this.filtroSorteoId) {
+      url += `?sorteo_id=${this.filtroSorteoId}`;
+    }
+
+    this.http.get<{ data: Promo[] }>(url).subscribe({
+      next: (res) => {
+        this.promos.set(res.data);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error cargando promociones', err);
+        alert('No se pudieron cargar las promociones desde la base de datos.');
+        this.isLoading.set(false);
+      }
+    });
   }
 
-  openCrear() {
-    this.editandoId.set(null);
-    this.form = { sorteo_id: null, nombre: '', cantidad_tickets: 1, precio_promo: 0, fecha_inicio: '', fecha_fin: '', activo: true };
-    this.modalOpen.set(true);
-  }
-
-  openEditar(p: Promo) {
-    this.editandoId.set(p.id);
-    this.form = {
-      sorteo_id:        p.sorteo_id,
-      nombre:           p.nombre,
-      cantidad_tickets: p.cantidad_tickets,
-      precio_promo:     Number(p.precio_promo),
-      fecha_inicio:     this.toInputDate(p.fecha_inicio),
-      fecha_fin:        this.toInputDate(p.fecha_fin),
-      activo:           p.activo,
-    };
-    this.modalOpen.set(true);
-  }
-
-  cerrarModal() { this.modalOpen.set(false); }
-
-  save() {
-    if (!this.form.sorteo_id || !this.form.nombre.trim()) {
-      this.toast.error('Completa los campos obligatorios.');
+  // 3. Crear o Actualizar
+  guardarPromo() {
+    // Validación básica
+    if (!this.promoActual.sorteo_id || !this.promoActual.nombre || !this.promoActual.cantidad_tickets || !this.promoActual.precio_promo || !this.promoActual.fecha_inicio || !this.promoActual.fecha_fin) {
+      alert('Por favor, completa todos los campos obligatorios marcados con *');
       return;
     }
-    this.isSaving.set(true);
-    const body = {
-      ...this.form,
-      fecha_inicio: this.toApiDate(this.form.fecha_inicio),
-      fecha_fin:    this.toApiDate(this.form.fecha_fin),
-    };
-    const id  = this.editandoId();
-    const req = id
-      ? this.http.put<{ data: Promo }>(`${environment.apiUrl}/admin/promociones/${id}`, body)
-      : this.http.post<{ data: Promo }>(`${environment.apiUrl}/admin/promociones`, body);
 
-    req.subscribe({
-      next: () => {
-        this.toast.success(id ? 'Promoción actualizada.' : 'Promoción creada.');
-        this.modalOpen.set(false);
-        this.load();
-        this.isSaving.set(false);
-      },
-      error: (err) => { this.toast.httpError(err); this.isSaving.set(false); },
-    });
+    this.isSaving.set(true);
+
+    // Convertimos la fecha al formato que Laravel espera (si Angular lo manda con "T", Laravel igual lo entiende, pero nos aseguramos)
+    const payload = {
+      ...this.promoActual,
+      activo: this.promoActual.activo ? 1 : 0
+    };
+
+    if (this.isEditMode()) {
+      // MODO EDICIÓN (PUT)
+      this.http.put(`${this.apiUrl}/admin/promociones/${this.promoActual.id}`, payload)
+        .subscribe({
+          next: () => {
+            alert('¡Promoción actualizada con éxito!');
+            this.cerrarModal();
+            this.cargarPromociones();
+          },
+          error: (err) => {
+            console.error('Error actualizando:', err);
+            alert(err.error?.message || 'Ocurrió un error al actualizar la promoción');
+            this.isSaving.set(false);
+          }
+        });
+    } else {
+      // MODO CREACIÓN (POST)
+      this.http.post(`${this.apiUrl}/admin/promociones`, payload)
+        .subscribe({
+          next: () => {
+            alert('¡Nueva promoción VIP creada con éxito!');
+            this.cerrarModal();
+            this.cargarPromociones();
+          },
+          error: (err) => {
+            console.error('Error creando:', err);
+            alert(err.error?.message || 'Ocurrió un error al crear la promoción');
+            this.isSaving.set(false);
+          }
+        });
+    }
   }
 
-  toggleActivo(p: Promo) {
-    this.togglingId.set(p.id);
-    this.http
-      .put<{ data: Promo }>(`${environment.apiUrl}/admin/promociones/${p.id}`, { activo: !p.activo })
+  // 4. Activar/Desactivar rápido desde la tabla
+  toggleEstado(promo: Promo) {
+    const nuevoEstado = !promo.activo;
+
+    // Tu controlador de Laravel admite "sometimes|boolean" en el PUT, así que podemos enviar solo el campo 'activo'
+    this.http.put(`${this.apiUrl}/admin/promociones/${promo.id}`, { activo: nuevoEstado ? 1 : 0 })
       .subscribe({
         next: () => {
-          this.promos.update(list => list.map(x => x.id === p.id ? { ...x, activo: !x.activo } : x));
-          this.togglingId.set(null);
+          this.cargarPromociones(); // Recargamos para reflejar cambios reales (como el cálculo de 'vigente' del backend)
         },
-        error: (err) => { this.toast.httpError(err); this.togglingId.set(null); },
+        error: (err) => {
+          console.error('Error cambiando estado:', err);
+          alert('No se pudo cambiar el estado en el servidor.');
+          this.cargarPromociones();
+        }
       });
   }
 
-  askDelete(p: Promo) {
-    this.confirmDeleteId.set(p.id);
-    this.confirmDeleteNombre.set(p.nombre);
+  // 5. Eliminar definitivamente
+  confirmarEliminar() {
+    if (!this.confirmDeleteId()) return;
+
+    this.http.delete(`${this.apiUrl}/admin/promociones/${this.confirmDeleteId()}`)
+      .subscribe({
+        next: () => {
+          alert('Promoción eliminada definitivamente.');
+          this.cerrarModalEliminar();
+          this.cargarPromociones();
+        },
+        error: (err) => {
+          console.error('Error eliminando:', err);
+          alert('No se pudo eliminar la promoción.');
+          this.cerrarModalEliminar();
+        }
+      });
   }
 
-  cancelDelete() { this.confirmDeleteId.set(null); }
 
-  executeDelete() {
-    const id = this.confirmDeleteId();
-    if (!id) return;
-    this.http.delete(`${environment.apiUrl}/admin/promociones/${id}`).subscribe({
-      next: () => {
-        this.toast.success('Promoción eliminada.');
-        this.promos.update(list => list.filter(p => p.id !== id));
-        this.confirmDeleteId.set(null);
-      },
-      error: (err) => { this.toast.httpError(err); this.confirmDeleteId.set(null); },
-    });
+  // --- MANEJO DE MODALES ---
+
+  openCrear() {
+    this.isEditMode.set(false);
+    this.promoActual = {
+      sorteo_id: this.filtroSorteoId ? Number(this.filtroSorteoId) : undefined,
+      nombre: '',
+      cantidad_tickets: 1,
+      precio_promo: '',
+      fecha_inicio: this.formatoFechaInput(new Date()),
+      fecha_fin: this.formatoFechaInput(new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000)), // +7 días
+      activo: true
+    };
+    this.mostrarModal.set(true);
   }
 
-  statusLabel(p: Promo): string {
-    if (!p.activo) return 'Desactivada';
-    return p.vigente ? 'Vigente' : 'Fuera de fecha';
+  openEditar(promo: Promo) {
+    this.isEditMode.set(true);
+    // Clonamos para no alterar la tabla directamente antes de guardar y formateamos fechas
+    this.promoActual = {
+      ...promo,
+      fecha_inicio: this.formatoFechaInput(promo.fecha_inicio),
+      fecha_fin: this.formatoFechaInput(promo.fecha_fin)
+    };
+    this.mostrarModal.set(true);
   }
 
-  formatDate(d: string | null): string {
-    if (!d) return '—';
-    return d.slice(0, 10).split('-').reverse().join('/');
+  cerrarModal() {
+    this.mostrarModal.set(false);
+    this.isSaving.set(false);
   }
 
-  formatPrice(v: number | string): string {
-    return Number(v).toFixed(2);
+  prepararEliminar(promo: Promo) {
+    this.confirmDeleteId.set(promo.id);
+    this.confirmDeleteNombre.set(promo.nombre);
+    this.mostrarModalEliminar.set(true);
   }
 
-  private toInputDate(d: string): string {
-    if (!d) return '';
-    return d.replace(' ', 'T').slice(0, 16);
+  cerrarModalEliminar() {
+    this.mostrarModalEliminar.set(false);
+    this.confirmDeleteId.set(null);
   }
 
-  private toApiDate(d: string): string {
-    if (!d) return '';
-    return d.replace('T', ' ') + ':00';
+  // --- UTILIDADES ---
+
+  // Convierte "2026-03-22 15:30:00" a "2026-03-22T15:30" (Formato requerido por input type="datetime-local")
+  private formatoFechaInput(fechaStr: string | Date): string {
+    if (!fechaStr) return '';
+    const d = new Date(fechaStr);
+    if (isNaN(d.getTime())) return '';
+
+    // Ajustar al timezone local (para evitar que se corran las horas)
+    const tzoffset = (new Date()).getTimezoneOffset() * 60000;
+    const localISOTime = (new Date(d.getTime() - tzoffset)).toISOString().slice(0, 16);
+    return localISOTime;
   }
 }

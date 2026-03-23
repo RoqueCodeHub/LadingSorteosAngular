@@ -1,6 +1,5 @@
 <section class="eventos-section">
 
-    <!-- Encabezado -->
     <div class="eventos-header">
         <div class="eventos-tag">
             <span class="tag-dot"></span>
@@ -14,186 +13,137 @@
         </p>
     </div>
 
-    <!-- Loading -->
     @if (isLoading()) {
     <div class="eventos-loading">
         <div class="eventos-spinner"></div>
-        <span>Cargando sorteos...</span>
+        <span>Cargando sorteos exclusivos...</span>
     </div>
     }
 
     @if (!isLoading()) {
 
-    <!-- ══ EVENTO ACTIVO: HERO ══ -->
     @if (eventoActivo(); as ev) {
     <div class="ev-hero">
 
-        <!-- Imagen -->
         <div class="ev-hero-img-wrap">
             <img [src]="ev.imagen" [alt]="ev.titulo" class="ev-hero-img" loading="lazy" />
             <div class="ev-hero-img-overlay"></div>
         </div>
 
-        <!-- Info -->
         <div class="ev-hero-info">
 
-            <!-- Título + badge activo -->
-            <div class="ev-hero-head">
-                <h3 class="ev-hero-title">{{ ev.titulo }}</h3>
-                <span class="ev-badge-activo">
-                    <span class="badge-dot"></span> Activo
+            <div class="ev-hero-header">
+                <span class="ev-badge" [ngClass]="ev.estado">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 8 8" *ngIf="ev.estado === 'activo'">
+                        <circle cx="4" cy="4" r="3" />
+                    </svg>
+                    {{ ev.estado }}
+                </span>
+                <span class="ev-date">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    Sorteo: {{ ev.fecha }}
                 </span>
             </div>
 
-            <!-- Descripción -->
-            <div class="ev-hero-desc-box">
-                <p class="ev-hero-desc">{{ ev.descripcion }}</p>
-            </div>
+            <h3 class="ev-hero-title">{{ ev.titulo }}</h3>
+            <p class="ev-hero-desc">{{ ev.descripcion }}</p>
 
-            <!-- ── Paquetes / Promociones vigentes ── -->
             @if (promosDeEvento(ev.id).length > 0) {
-            <div class="ev-promos-wrap">
-                <div class="ev-promos-header">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                    </svg>
-                    <span>Paquetes disponibles</span>
-                </div>
-                <div class="ev-promos-grid">
-                    @for (promo of promosDeEvento(ev.id); track trackPromo($index, promo)) {
-                    <div class="ev-promo-card">
-                        <div class="promo-nombre">{{ promo.nombre }}</div>
-                        <div class="promo-tickets-val">{{ promo.cantidad_tickets }}
-                            <span class="promo-tickets-lbl">tickets</span>
+            <div class="promos-container">
+                <h4 class="promos-title">Packs Promocionales</h4>
+                <div class="promo-list">
+                    @for (promo of promosDeEvento(ev.id); track promo.id) {
+                    <div class="promo-card">
+                        <div class="promo-name">{{ promo.nombre }}</div>
+                        <div>
+                            <span class="promo-tickets-val">{{ promo.cantidad_tickets }}</span>
+                            <span class="promo-tickets-lbl">TICKETS</span>
                         </div>
-                        <div class="promo-precio">S/ {{ promo.precio_promo }}</div>
-                        <div class="promo-unitario">S/ {{ promo.precio_unitario }} c/u</div>
-                        @if (ahorroPromo(promo, ev.precioTicket) > 0) {
-                        <div class="promo-ahorro">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span class="promo-precio">S/ {{ promo.precio_promo }}</span>
+                        <div class="promo-unitario">(S/ {{ promo.precio_unitario }} c/u)</div>
+                        @if (promo.precio_unitario < ev.precioTicket) { <div class="promo-ahorro">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5 13l4 4L19 7" />
+                                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                             </svg>
-                            Ahorro S/ {{ ahorroPromo(promo, ev.precioTicket) }}
-                        </div>
-                        }
-                        <div class="promo-vence">
-                            Válido hasta {{ promo.fecha_fin | date:'dd/MM/yyyy' }}
-                        </div>
+                            ¡Ahorras dinero!
                     </div>
                     }
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <div class="ev-hero-footer">
+            @if (ev.estado !== 'agotado') {
+            <div class="ev-progress-wrap">
+                <div class="ev-progress-info">
+                    <span>Tickets vendidos</span>
+                    <span>{{ (ev.ticketsTotal - ev.ticketsDisponibles) }} / {{ ev.ticketsTotal }}</span>
+                </div>
+                <div class="ev-progress-track">
+                    <div class="ev-progress-fill"
+                        [style.width.%]="((ev.ticketsTotal - ev.ticketsDisponibles) / ev.ticketsTotal) * 100">
+                    </div>
                 </div>
             </div>
             }
 
-            <!-- Tickets + fecha -->
-            <div class="ev-hero-stats">
-                <div class="ev-stat-row">
-                    <div class="ev-stat">
-                        <svg class="ev-stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                        </svg>
-                        <div>
-                            <span class="ev-stat-label">Tickets disponibles</span>
-                            <span class="ev-stat-value">{{ ev.ticketsDisponibles.toLocaleString() }}
-                                <span class="ev-stat-total">/ {{ ev.ticketsTotal.toLocaleString() }}</span>
-                            </span>
-                        </div>
-                    </div>
-                    <div class="ev-stat">
-                        <svg class="ev-stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <div>
-                            <span class="ev-stat-label">Fecha de sorteo</span>
-                            <span class="ev-stat-value">{{ ev.fecha }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Barra de progreso -->
-                <div class="ev-progress">
-                    <div class="ev-progress-header">
-                        <span class="ev-progress-label">Tickets vendidos</span>
-                        <span class="ev-progress-pct">{{ porcentaje(ev) }}%</span>
-                    </div>
-                    <div class="ev-progress-track">
-                        <div class="ev-progress-fill" [style.width.%]="porcentaje(ev)"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer: precio + comprar -->
-            <div class="ev-hero-footer">
-                <div class="ev-hero-price">
-                    <span class="ev-price-label">Desde</span>
-                    <span class="ev-price-value">S/ {{ ev.precioTicket }}</span>
-                    <span class="ev-price-unit">/ ticket</span>
-                </div>
-                <button class="ev-hero-cta" routerLink="/registro">
-                    Comprar tickets
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                </button>
-            </div>
-
+            <button class="ev-hero-cta" [disabled]="ev.estado === 'agotado'" routerLink="/registro"
+                [class.cta--disabled]="ev.estado === 'agotado'">
+                @if (ev.estado === 'agotado') {
+                SORTEO FINALIZADO
+                } @else {
+                COMPRAR TICKETS AHORA
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                        d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+                }
+            </button>
         </div>
+    </div>
     </div>
     }
 
-    <!-- ══ OTROS EVENTOS (próximos / agotados) ══ -->
-    @if (otrosEventos().length > 0) {
-    <div class="eventos-otros-titulo">Otros sorteos</div>
-    <div class="eventos-grid">
-        @for (evento of otrosEventos(); track trackById($index, evento)) {
-        <article class="evento-card" [class]="'card--' + evento.estado">
-            <div class="card-image-wrap">
-                <img [src]="evento.imagen" [alt]="evento.titulo" class="card-image" loading="lazy" />
-                <div class="card-image-overlay"></div>
-                <div class="card-badge" [class]="'badge--' + evento.estado">
-                    @if (evento.estado === 'agotado') {
-                        Agotado
-                    } @else {
-                        Próximo
-                    }
-                </div>
+    <div class="ev-grid">
+        @for (evento of otrosEventos(); track evento.id) {
+        <article class="ev-card">
+            <div class="card-img-wrap">
+                <span class="ev-badge card-badge" [ngClass]="evento.estado">
+                    {{ evento.estado }}
+                </span>
+                <img [src]="evento.imagen" [alt]="evento.titulo" class="card-img" loading="lazy" />
             </div>
-            <div class="card-body">
-                <div class="card-date">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    {{ evento.fecha }}
-                </div>
-                <h3 class="card-title">{{ evento.titulo }}</h3>
 
-                <!-- Badge de paquetes si tiene promos -->
+            <div class="card-body">
+                <h4 class="card-title">{{ evento.titulo }}</h4>
+                <p class="card-desc">{{ evento.descripcion }}</p>
+
                 @if (promosDeEvento(evento.id).length > 0) {
-                <div class="card-promos-badge">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="text-xs text-emerald-400 font-semibold mb-3 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    {{ promosDeEvento(evento.id).length }} paquete{{ promosDeEvento(evento.id).length > 1 ? 's' : '' }} disponible{{ promosDeEvento(evento.id).length > 1 ? 's' : '' }}
+                    {{ promosDeEvento(evento.id).length }} paquete{{ promosDeEvento(evento.id).length > 1 ? 's' : '' }}
+                    especial{{ promosDeEvento(evento.id).length > 1 ? 'es' : '' }}
                 </div>
                 }
 
                 <div class="card-footer">
                     <div class="card-price">
-                        <span class="price-label">Desde</span>
+                        <span class="price-label">Tickets desde</span>
                         <span class="price-value">S/ {{ evento.precioTicket }}</span>
                     </div>
                     <button class="card-cta" [disabled]="evento.estado === 'agotado'"
-                        [class.cta--disabled]="evento.estado === 'agotado'"
-                        routerLink="/registro">
-                        @if (evento.estado === 'agotado') { Sin tickets }
-                        @else { Notificarme }
+                        [class.cta--disabled]="evento.estado === 'agotado'" routerLink="/registro">
+                        @if (evento.estado === 'agotado') { Agotado }
+                        @else { Participar }
                     </button>
                 </div>
             </div>
@@ -202,17 +152,13 @@
     </div>
     }
 
-    <!-- Ver todos -->
     <div class="eventos-footer">
         <button class="btn-ver-todos" routerLink="/eventos">
             Ver todos los sorteos
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
         </button>
     </div>
-
-    }<!-- /if !isLoading -->
 
 </section>

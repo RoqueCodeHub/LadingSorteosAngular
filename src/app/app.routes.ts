@@ -79,13 +79,13 @@ export const routes: Routes = [
                 title: 'Sorteos - Admin'
             },
             {
-                path: 'participantes',
-                loadComponent: () => import('./features/admin/participantes/participantes').then(m => m.Participantes),
-                title: 'Participantes - Admin'
+                path: 'validaciones',
+                loadComponent: () => import('./features/admin/validaciones/validaciones').then(m => m.Validaciones),
+                title: 'Validaciones - Admin'
             },
             {
                 path: 'ganadores',
-                loadComponent: () => import('./features/admin/ganadores/ganadores').then(m => m.AdminGanadores),
+                loadComponent: () => import('./features/admin/ganadores/ganadores').then(m => m.Ganadores),
                 title: 'Ganadores - Admin'
             },
             {

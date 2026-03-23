@@ -1,8 +1,8 @@
 /* ============================================
-   EVENTOS / SORTEOS SECTION
-   Primary:   #2D6E76
-   Secondary: #9AD2D9
-   Dark bg:   #06161a
+   EVENTOS / SORTEOS SECTION - "Luxury Money"
+   Primary:   #f59e0b (Gold / Amber)
+   Dark bg:   #09090b (Zinc 950)
+   Accents:   #10b981 (Emerald)
    ============================================ */
 
 /* ── Loading ── */
@@ -12,137 +12,150 @@
     justify-content: center;
     gap: 12px;
     padding: 60px 0;
-    color: #4b7a80;
+    color: #a1a1aa;
     font-size: 0.9rem;
 }
 
 .eventos-spinner {
     width: 24px;
     height: 24px;
-    border: 2px solid rgba(45, 110, 118, 0.3);
-    border-top-color: #9AD2D9;
+    border: 2px solid rgba(245, 158, 11, 0.3);
+    border-top-color: #f59e0b;
     border-radius: 50%;
     animation: ev-spin 0.7s linear infinite;
-    flex-shrink: 0;
 }
 
-@keyframes ev-spin { to { transform: rotate(360deg); } }
+@keyframes ev-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 /* ── Sección ── */
 .eventos-section {
-    background: #041215;
+    background: #09090b;
     padding: 5rem 1.5rem 5.5rem;
     font-family: 'Inter', system-ui, sans-serif;
     position: relative;
     overflow: hidden;
 }
 
+/* Glow de fondo */
 .eventos-section::before {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.18), transparent);
+    top: -10%;
+    left: -10%;
+    right: -10%;
+    bottom: -10%;
+    background:
+        radial-gradient(circle at 15% 30%, rgba(245, 158, 11, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 85% 70%, rgba(16, 185, 129, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
 }
 
 /* ── Encabezado ── */
 .eventos-header {
-    max-width: 1100px;
-    margin: 0 auto 3rem;
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 4rem;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    align-items: center;
 }
 
 .eventos-tag {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.3rem 0.9rem;
+    padding: 0.4rem 1rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.25);
     border-radius: 9999px;
-    background: rgba(45, 110, 118, 0.20);
-    border: 1px solid rgba(154, 210, 217, 0.28);
-    color: #9AD2D9;
-    font-size: 0.7rem;
+    color: #f59e0b;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    width: fit-content;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
 }
 
 .tag-dot {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
     border-radius: 50%;
-    background: #9AD2D9;
-    animation: pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: 0.5; transform: scale(0.85); }
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
 }
 
 .eventos-title {
-    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-size: 2.5rem;
     font-weight: 800;
-    color: #fff;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    margin: 0;
+    color: #ffffff;
+    margin: 0 0 0.75rem 0;
 }
 
-.eventos-title-accent { color: #9AD2D9; }
+.eventos-title-accent {
+    color: #f59e0b;
+}
 
 .eventos-subtitle {
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.48);
-    line-height: 1.6;
-    max-width: 480px;
-    margin: 0;
+    color: #a1a1aa;
+    max-width: 500px;
+    margin: 0 auto;
 }
 
-/* ══════════════════════════════════════════
-   HERO — EVENTO ACTIVO
-══════════════════════════════════════════ */
+/* ── HERO EVENT (Sorteo Principal Activo) ── */
 .ev-hero {
-    max-width: 1100px;
-    margin: 0 auto 3rem;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
+    position: relative;
+    z-index: 10;
+    max-width: 80rem;
+    /* Equivale a max-w-7xl */
+    margin: 0 auto 4rem;
+    background: rgba(24, 24, 27, 0.6);
+    border: 1px solid rgba(245, 158, 11, 0.2);
     border-radius: 1.5rem;
     overflow: hidden;
-    border: 1px solid rgba(154, 210, 217, 0.18);
-    background: rgba(255, 255, 255, 0.025);
-    box-shadow: 0 8px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(154, 210, 217, 0.06);
-}
-
-@media (min-width: 768px) {
-    .ev-hero {
-        grid-template-columns: 420px 1fr;
-    }
+    display: grid;
+    grid-template-columns: 1fr;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px);
 }
 
 @media (min-width: 1024px) {
     .ev-hero {
-        grid-template-columns: 460px 1fr;
+        grid-template-columns: 1fr 1fr;
     }
 }
 
-/* Imagen hero */
 .ev-hero-img-wrap {
     position: relative;
-    width: 100%;
-    aspect-ratio: 3 / 4;
+    height: 300px;
     overflow: hidden;
-    min-height: 320px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .ev-hero-img-wrap {
-        aspect-ratio: auto;
-        min-height: 500px;
         height: 100%;
     }
 }
@@ -151,382 +164,315 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
-    transition: transform 0.6s ease;
+    transition: transform 0.5s ease;
 }
 
 .ev-hero:hover .ev-hero-img {
-    transform: scale(1.03);
+    transform: scale(1.05);
 }
 
 .ev-hero-img-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        to right,
-        transparent 60%,
-        rgba(4, 18, 21, 0.85) 100%
-    );
+    background: linear-gradient(to top, rgba(24, 24, 27, 1) 0%, rgba(24, 24, 27, 0) 60%);
 }
 
-@media (max-width: 767px) {
+@media (min-width: 1024px) {
     .ev-hero-img-overlay {
-        background: linear-gradient(
-            to bottom,
-            transparent 50%,
-            rgba(4, 18, 21, 0.90) 100%
-        );
+        background: linear-gradient(to right, rgba(24, 24, 27, 0) 0%, rgba(24, 24, 27, 1) 100%);
     }
 }
 
-/* Info panel */
 .ev-hero-info {
-    padding: 2rem 2rem 1.75rem;
+    padding: 2rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
     justify-content: center;
 }
 
-/* Título + badge */
-.ev-hero-head {
+@media (min-width: 1024px) {
+    .ev-hero-info {
+        padding: 3rem;
+    }
+}
+
+/* Badges de Estado */
+.ev-hero-header {
     display: flex;
-    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.ev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.ev-badge.activo {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.ev-badge.proximo {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.ev-badge.agotado {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.ev-date {
+    font-size: 0.875rem;
+    color: #a1a1aa;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .ev-hero-title {
-    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-size: 2rem;
     font-weight: 800;
-    color: #fff;
-    line-height: 1.25;
-    margin: 0;
-    flex: 1;
-}
-
-.ev-badge-activo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.85rem;
-    border-radius: 9999px;
-    background: rgba(45, 110, 118, 0.85);
-    border: 1px solid rgba(154, 210, 217, 0.45);
-    color: #c5e8ec;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    flex-shrink: 0;
-    backdrop-filter: blur(8px);
-}
-
-.badge-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #9AD2D9;
-    animation: pulse 1.5s ease-in-out infinite;
-    flex-shrink: 0;
-}
-
-/* Caja de descripción / promociones */
-.ev-hero-desc-box {
-    background: rgba(45, 110, 118, 0.12);
-    border: 1px solid rgba(154, 210, 217, 0.15);
-    border-radius: 0.875rem;
-    padding: 1rem 1.25rem;
+    color: #ffffff;
+    line-height: 1.2;
+    margin: 0 0 1rem 0;
 }
 
 .ev-hero-desc {
-    font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.70);
-    line-height: 1.65;
-    margin: 0;
+    color: #d4d4d8;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0 0 2rem 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-/* Stats: tickets + fecha */
-.ev-hero-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(154, 210, 217, 0.10);
-    border-radius: 0.875rem;
-    padding: 1rem 1.25rem;
+/* ── Tarjetas de Promociones (Packs) ── */
+.promos-container {
+    margin-bottom: 2rem;
 }
 
-.ev-stat-row {
-    display: flex;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-}
-
-.ev-stat {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    flex: 1;
-    min-width: 130px;
-}
-
-.ev-stat-icon {
-    width: 18px;
-    height: 18px;
-    color: #9AD2D9;
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.ev-stat > div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-}
-
-.ev-stat-label {
-    font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.38);
-    font-weight: 500;
+.promos-title {
+    font-size: 0.875rem;
+    color: #a1a1aa;
+    margin-bottom: 1rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
 }
 
-.ev-stat-value {
-    font-size: 1rem;
+.promo-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+}
+
+.promo-card {
+    background: rgba(9, 9, 11, 0.5);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.promo-card:hover {
+    border-color: rgba(245, 158, 11, 0.6);
+    background: rgba(245, 158, 11, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(245, 158, 11, 0.15);
+}
+
+.promo-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #e4e4e7;
+    margin-bottom: 0.5rem;
+}
+
+.promo-tickets-val {
+    font-size: 1.5rem;
     font-weight: 800;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
+    color: #f59e0b;
+    line-height: 1.1;
 }
 
-.ev-stat-total {
+.promo-tickets-lbl {
     font-size: 0.72rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.35);
+    color: #a1a1aa;
+    margin-left: 3px;
 }
 
-/* Progreso */
-.ev-progress {
+.promo-precio {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 0.5rem;
+    display: block;
+}
+
+.promo-unitario {
+    font-size: 0.72rem;
+    color: #71717a;
+}
+
+.promo-ahorro {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 0.5rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+/* ── Progreso Hero y Botón ── */
+.ev-hero-footer {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 1.5rem;
+    margin-top: auto;
 }
 
-.ev-progress-header {
+.ev-progress-wrap {
+    width: 100%;
+}
+
+.ev-progress-info {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-}
-
-.ev-progress-label {
-    font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.38);
-    font-weight: 500;
-}
-
-.ev-progress-pct {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #9AD2D9;
+    font-size: 0.8rem;
+    color: #a1a1aa;
+    margin-bottom: 0.5rem;
 }
 
 .ev-progress-track {
-    width: 100%;
-    height: 6px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
     border-radius: 9999px;
-    background: rgba(154, 210, 217, 0.09);
     overflow: hidden;
 }
 
 .ev-progress-fill {
     height: 100%;
+    background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
     border-radius: 9999px;
-    background: linear-gradient(90deg, #2D6E76 0%, #9AD2D9 100%);
-    transition: width 0.8s ease;
-}
-
-/* Footer: precio + CTA */
-.ev-hero-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgba(154, 210, 217, 0.10);
-    flex-wrap: wrap;
-}
-
-.ev-hero-price {
-    display: flex;
-    align-items: baseline;
-    gap: 0.3rem;
-}
-
-.ev-price-label {
-    font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.38);
-    font-weight: 500;
-}
-
-.ev-price-value {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-}
-
-.ev-price-unit {
-    font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.38);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
 }
 
 .ev-hero-cta {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.75rem;
-    border-radius: 0.875rem;
-    background: linear-gradient(135deg, #2D6E76 0%, #1a4d55 100%);
-    border: 1px solid rgba(154, 210, 217, 0.25);
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 700;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #09090b;
+    font-weight: 800;
+    font-size: 1rem;
+    border-radius: 1rem;
+    border: none;
     cursor: pointer;
-    transition: all 0.22s ease;
-    white-space: nowrap;
-    box-shadow: 0 4px 20px rgba(45, 110, 118, 0.45);
-    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
 }
 
 .ev-hero-cta:hover {
-    background: linear-gradient(135deg, #3a8a94 0%, #2D6E76 100%);
-    box-shadow: 0 6px 28px rgba(45, 110, 118, 0.65);
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
     transform: translateY(-2px);
 }
 
-.ev-hero-cta:active {
-    transform: translateY(0);
-}
-
-/* ══════════════════════════════════════════
-   OTROS EVENTOS (grid pequeño)
-══════════════════════════════════════════ */
-.eventos-otros-titulo {
-    max-width: 1100px;
-    margin: 0 auto 1.25rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.35);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-.eventos-grid {
-    max-width: 1100px;
+/* ── GRID EVENTOS RESTANTES ── */
+.ev-grid {
+    position: relative;
+    z-index: 10;
+    max-width: 80rem;
+    /* Equivale a max-w-7xl */
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
 }
 
-@media (min-width: 640px) {
-    .eventos-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (min-width: 1024px) {
-    .eventos-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* Card pequeña */
-.evento-card {
-    border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(154, 210, 217, 0.10);
+.ev-card {
+    background: rgba(24, 24, 27, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 1.25rem;
     overflow: hidden;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s ease, border-color 0.3s ease;
 }
 
-.evento-card:hover {
+.ev-card:hover {
+    border-color: rgba(245, 158, 11, 0.3);
     transform: translateY(-4px);
-    border-color: rgba(154, 210, 217, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-.card-image-wrap {
+.card-img-wrap {
+    height: 200px;
     position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
     overflow: hidden;
 }
 
-.card-image {
+.card-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.5s ease;
 }
 
-.evento-card:hover .card-image {
+.ev-card:hover .card-img {
     transform: scale(1.05);
-}
-
-.card-image-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(4,18,21,0.1) 0%, rgba(4,18,21,0.6) 100%);
 }
 
 .card-badge {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    padding: 0.25rem 0.7rem;
-    border-radius: 9999px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    backdrop-filter: blur(8px);
-}
-
-.badge--agotado {
-    background: rgba(100, 30, 30, 0.85);
-    border: 1px solid rgba(220, 80, 80, 0.35);
-    color: #ffb3b3;
-}
-
-.badge--proximo {
-    background: rgba(30, 60, 100, 0.85);
-    border: 1px solid rgba(100, 160, 255, 0.35);
-    color: #a8c8ff;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
 }
 
 .card-body {
-    padding: 1rem 1.1rem;
+    padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
     flex: 1;
 }
 
-.card-date {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: rgba(154, 210, 217, 0.65);
-    font-size: 0.72rem;
-    font-weight: 500;
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
 }
 
-.card-title {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1.4;
-    margin: 0;
+.card-desc {
+    font-size: 0.875rem;
+    color: #a1a1aa;
+    margin: 0 0 1.5rem 0;
+    flex: 1;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -535,211 +481,78 @@
 
 .card-footer {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
-    border-top: 1px solid rgba(154, 210, 217, 0.08);
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .card-price {
     display: flex;
-    align-items: baseline;
-    gap: 0.2rem;
+    flex-direction: column;
 }
 
 .price-label {
-    font-size: 0.62rem;
-    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.7rem;
+    color: #a1a1aa;
+    text-transform: uppercase;
 }
 
 .price-value {
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 800;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
+    color: #f59e0b;
 }
 
 .card-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 0.625rem;
-    background: linear-gradient(135deg, #2D6E76 0%, #1a4d55 100%);
-    border: 1px solid rgba(154, 210, 217, 0.22);
-    color: #fff;
-    font-size: 0.75rem;
+    padding: 0.6rem 1.2rem;
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 0.75rem;
     font-weight: 700;
+    font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.22s ease;
-    white-space: nowrap;
+    transition: all 0.3s ease;
 }
 
-.card-cta:hover:not(:disabled) {
-    background: linear-gradient(135deg, #3a8a94 0%, #2D6E76 100%);
-    transform: translateY(-1px);
+.ev-card:hover .card-cta {
+    background: #f59e0b;
+    color: #09090b;
 }
 
+.card-cta:disabled,
 .cta--disabled {
-    background: rgba(255,255,255,0.06) !important;
-    border-color: rgba(255,255,255,0.08) !important;
-    color: rgba(255,255,255,0.28) !important;
-    box-shadow: none !important;
+    opacity: 0.5;
     cursor: not-allowed;
+    background: transparent !important;
+    color: #a1a1aa !important;
+    border-color: #3f3f46 !important;
 }
 
-/* ── Ver todos ── */
+/* ── Footer / Ver Todos ── */
 .eventos-footer {
-    max-width: 1100px;
-    margin: 3rem auto 0;
-    display: flex;
-    justify-content: center;
+    text-align: center;
+    margin-top: 4rem;
+    position: relative;
+    z-index: 10;
 }
 
 .btn-ver-todos {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.85rem 2.25rem;
-    border-radius: 0.875rem;
+    padding: 0.8rem 2rem;
     background: transparent;
-    border: 1.5px solid rgba(154, 210, 217, 0.25);
-    color: #9AD2D9;
-    font-size: 0.875rem;
+    color: #f59e0b;
     font-weight: 600;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 1rem;
     cursor: pointer;
-    transition: all 0.25s ease;
-    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
 }
 
 .btn-ver-todos:hover {
-    background: rgba(154, 210, 217, 0.07);
-    border-color: rgba(154, 210, 217, 0.50);
-    color: #c5e8ec;
-    transform: translateX(4px);
+    background: rgba(245, 158, 11, 0.1);
+    border-color: #f59e0b;
 }
-
-/* ══════════════════════════════════════
-   PROMOCIONES / PAQUETES — HERO
-   ══════════════════════════════════════ */
-
-.ev-promos-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 16px;
-    background: rgba(45, 110, 118, 0.06);
-    border: 1px solid rgba(45, 110, 118, 0.22);
-    border-radius: 12px;
-}
-
-.ev-promos-header {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #9AD2D9;
-}
-.ev-promos-header svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-.ev-promos-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.ev-promo-card {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 12px 16px;
-    background: rgba(6, 22, 26, 0.75);
-    border: 1px solid rgba(154, 210, 217, 0.18);
-    border-radius: 10px;
-    min-width: 130px;
-    flex: 1 1 130px;
-    max-width: 200px;
-    transition: border-color 0.2s, transform 0.2s;
-    cursor: default;
-}
-.ev-promo-card:hover {
-    border-color: rgba(154, 210, 217, 0.40);
-    transform: translateY(-2px);
-}
-
-.promo-nombre {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #e2f4f6;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.promo-tickets-val {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: #9AD2D9;
-    line-height: 1.1;
-}
-.promo-tickets-lbl {
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: #4b7a80;
-    margin-left: 3px;
-}
-
-.promo-precio {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #e2f4f6;
-}
-
-.promo-unitario {
-    font-size: 0.72rem;
-    color: #4b7a80;
-}
-
-.promo-ahorro {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 4px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgba(5, 150, 105, 0.12);
-    border: 1px solid rgba(5, 150, 105, 0.25);
-    color: #34d399;
-    font-size: 0.72rem;
-    font-weight: 600;
-    width: fit-content;
-}
-.promo-ahorro svg { width: 11px; height: 11px; }
-
-.promo-vence {
-    font-size: 0.68rem;
-    color: #4b7a80;
-    margin-top: 2px;
-}
-
-/* ── Badge de promos en tarjetas de "otros eventos" ── */
-.card-promos-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin: 4px 0 2px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: rgba(45, 110, 118, 0.14);
-    border: 1px solid rgba(154, 210, 217, 0.2);
-    color: #9AD2D9;
-    font-size: 0.72rem;
-    font-weight: 600;
-    width: fit-content;
-}
-.card-promos-badge svg { width: 12px; height: 12px; flex-shrink: 0; }

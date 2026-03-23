@@ -2,8 +2,8 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 import { environment } from '../../../../environments/environment';
-import { MetodosPago } from '../../../shared/components/metodos-pago/metodos-pago';
 
 interface Sorteo {
   id: number;
@@ -11,127 +11,232 @@ interface Sorteo {
   ticket_price: number;
 }
 
-interface FormData {
-  nombres: string;
-  apellidos: string;
-  tipoDocumento: 'DNI' | 'CE' | '';
-  numeroDocumento: string;
-  correo: string;
-  celular: string;
-  departamento: string;
-  provincia: string;
-  distrito: string;
-  sorteoId: number | null;
-  cantidadTickets: number;
+interface Promocion {
+  id: number;
+  nombre: string;
+  cantidad_tickets: number;
+  precio_promo: number;
 }
 
 @Component({
   selector: 'app-registro-page',
   standalone: true,
-  imports: [RouterLink, FormsModule, MetodosPago],
+  imports: [FormsModule, CommonModule, RouterLink],
   templateUrl: './registro-page.html',
   styleUrl: './registro-page.css',
 })
 export class RegistroPage implements OnInit {
   private http = inject(HttpClient);
+  private apiUrl = environment.apiUrl;
 
-  sorteos = signal<Sorteo[]>([]);
-  isLoadingSorteos = signal(false);
-  isSubmitting = signal(false);
-  successMsg = signal('');
-  errorMsg = signal('');
-  comprobanteFile: File | null = null;
+  // 1. Agregamos el signal para los métodos de pago
+  metodosPago = signal<any[]>([]);
 
-  form: FormData = {
+
+
+  // --- LÓGICA DE PASOS (STEPPER) ---
+  currentStep = signal(1);
+  steps = [
+    { index: 1, label: 'Identidad' },
+    { index: 2, label: 'Tickets' },
+    { index: 3, label: 'Pago' },
+    { index: 4, label: 'Confirmar' }
+  ];
+
+  // --- DATOS DEL FORMULARIO ---
+  registroData = {
     nombres: '',
     apellidos: '',
-    tipoDocumento: '',
-    numeroDocumento: '',
+    tipoDocumento: 'DNI',
+    dni: '',
     correo: '',
     celular: '',
     departamento: '',
     provincia: '',
     distrito: '',
-    sorteoId: null,
+    sorteoId: '',
     cantidadTickets: 1,
+    comprobante: null as File | null
   };
 
-  ngOnInit() {
-    this.loadSorteos();
-  }
+  sorteos = signal<Sorteo[]>([]);
+  promociones = signal<Promocion[]>([]);
+  promoSeleccionada = signal<Promocion | null>(null);
 
-  loadSorteos() {
-    this.isLoadingSorteos.set(true);
-    this.http.get<any>(`${environment.apiUrl}/raffles`).subscribe({
+  isSubmitting = signal(false);
+  successMsg = signal('');
+  errorMsg = signal('');
+
+  ngOnInit() {
+    this.cargarSorteos();
+    // this.cargarPromociones();
+    this.cargarMetodosPago(); // <--- Llamamos a la nueva función
+  }
+  // 2. Función para obtener los métodos desde tu API
+  cargarMetodosPago() {
+    this.http.get<any>(`${this.apiUrl}/metodos-pago`).subscribe({
       next: (res) => {
-        const data = res?.data ?? res;
-        this.sorteos.set(Array.isArray(data) ? data : []);
-        this.isLoadingSorteos.set(false);
+        // Asumiendo que tu API retorna un array o un objeto con data
+        this.metodosPago.set(Array.isArray(res) ? res : res.data || []);
       },
-      error: () => {
-        this.isLoadingSorteos.set(false);
-      }
+      error: (err) => console.error('Error cargando métodos de pago', err)
     });
   }
+  // --- CÁLCULOS AUTOMÁTICOS (EN TIEMPO REAL SIN COMPUTED) ---
 
-  onFileChange(event: Event) {
-    const input = event.target as HTMLInputElement;
-    this.comprobanteFile = input.files?.[0] ?? null;
+  sorteoActivo(): Sorteo | undefined {
+    if (!this.registroData.sorteoId || !this.sorteos()) return undefined;
+    return this.sorteos().find(s => s.id.toString() === this.registroData.sorteoId.toString());
   }
 
-  onSubmit() {
-    this.errorMsg.set('');
-    this.successMsg.set('');
+  totalPagar(): number {
+    const promo = this.promoSeleccionada();
 
-    if (!this.comprobanteFile) {
-      this.errorMsg.set('Por favor adjunta el comprobante de pago.');
+    // 1. Si hay una promoción seleccionada, el total es el precio cerrado de la promo
+    if (promo) {
+      return Number(promo.precio_promo);
+    }
+
+    // 2. Si NO hay promoción, multiplicamos la cantidad por el precio unitario
+    const s = this.sorteoActivo();
+    const precioUnitario = s ? Number(s.ticket_price) : 0;
+    const cantidad = Number(this.registroData.cantidadTickets) || 1;
+
+    return cantidad * precioUnitario;
+  }
+
+  // --- EVENTOS DE INTERACCIÓN ---
+
+  cargarSorteos() {
+    this.http.get<any>(`${this.apiUrl}/raffles`)
+      .subscribe({
+        next: (res) => {
+          const data = res?.data || res;
+          this.sorteos.set(Array.isArray(data) ? data : []);
+        },
+        error: (err) => console.error('Error cargando sorteos', err)
+      });
+  }
+
+  onSorteoChange() {
+    this.promoSeleccionada.set(null);
+    this.promociones.set([]);
+    this.registroData.cantidadTickets = 1;
+
+    if (this.registroData.sorteoId) {
+      this.http.get<any>(`${this.apiUrl}/raffles/${this.registroData.sorteoId}/promociones`)
+        .subscribe({
+          next: (res) => {
+            const data = res?.data || res;
+            this.promociones.set(Array.isArray(data) ? data : []);
+          },
+          error: (err) => {
+            console.error('Error cargando promociones', err);
+            this.promociones.set([]);
+          }
+        });
+    }
+  }
+
+  seleccionarPromo(promo: Promocion) {
+    if (this.promoSeleccionada()?.id === promo.id) {
+      // Si hace clic en la misma promoción, la deseleccionamos
+      this.promoSeleccionada.set(null);
+      this.registroData.cantidadTickets = 1;
+    } else {
+      // Si es una promoción nueva, la seleccionamos
+      this.promoSeleccionada.set(promo);
+      this.registroData.cantidadTickets = Number(promo.cantidad_tickets);
+    }
+  }
+
+  onCantidadManualChange() {
+    // Si el usuario ingresa una cantidad manual, deseleccionamos la promoción
+    this.promoSeleccionada.set(null);
+  }
+
+  paso1Completo(): boolean {
+    return !!(
+      this.registroData.nombres &&
+      this.registroData.apellidos &&
+      this.registroData.dni &&
+      this.registroData.correo &&
+      this.registroData.celular &&
+      this.registroData.departamento &&
+      this.registroData.provincia &&
+      this.registroData.distrito &&
+      this.registroData.sorteoId
+    );
+  }
+
+  // --- NAVEGACIÓN Y ENVÍO ---
+
+  siguientePaso() {
+    if (this.currentStep() < 4) {
+      this.currentStep.update(val => val + 1);
+      window.scrollTo(0, 0);
+    }
+  }
+
+  anteriorPaso() {
+    if (this.currentStep() > 1) {
+      this.currentStep.update(val => val - 1);
+    }
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.registroData.comprobante = file;
+    }
+  }
+
+  enviarRegistro() {
+    if (!this.registroData.comprobante) {
+      this.errorMsg.set('Por favor, adjunta tu comprobante de pago.');
       return;
     }
 
     this.isSubmitting.set(true);
+    this.errorMsg.set('');
 
-    const fd = new FormData();
-    fd.append('nombres', this.form.nombres);
-    fd.append('apellidos', this.form.apellidos);
-    fd.append('tipoDocumento', this.form.tipoDocumento);
-    fd.append('numeroDocumento', this.form.numeroDocumento);
-    fd.append('correo', this.form.correo);
-    fd.append('celular', this.form.celular);
-    fd.append('departamento', this.form.departamento);
-    fd.append('provincia', this.form.provincia);
-    fd.append('distrito', this.form.distrito);
-    fd.append('sorteoId', String(this.form.sorteoId));
-    fd.append('cantidadTickets', String(this.form.cantidadTickets));
-    fd.append('comprobante', this.comprobanteFile);
+    const formData = new FormData();
+    formData.append('nombres', this.registroData.nombres);
+    formData.append('apellidos', this.registroData.apellidos);
+    formData.append('tipoDocumento', this.registroData.tipoDocumento);
+    formData.append('numeroDocumento', this.registroData.dni);
+    formData.append('correo', this.registroData.correo);
+    formData.append('celular', this.registroData.celular);
+    formData.append('departamento', this.registroData.departamento);
+    formData.append('provincia', this.registroData.provincia);
+    formData.append('distrito', this.registroData.distrito);
+    formData.append('sorteoId', this.registroData.sorteoId);
+    formData.append('cantidadTickets', this.registroData.cantidadTickets.toString());
+    formData.append('comprobante', this.registroData.comprobante);
 
-    this.http.post<any>(`${environment.apiUrl}/participaciones`, fd).subscribe({
+    if (this.promoSeleccionada()) {
+      formData.append('promo_aplicada', this.promoSeleccionada()!.id.toString());
+    }
+
+    this.http.post(`${this.apiUrl}/validaciones`, formData).subscribe({
       next: () => {
         this.isSubmitting.set(false);
-        this.successMsg.set('¡Registro exitoso! Pronto nos comunicaremos contigo.');
-        this.resetForm();
+        this.successMsg.set('¡Tu participación ha sido registrada con éxito! Nuestros asesores la validarán en breve.');
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        const msg = err?.error?.message ?? 'Ocurrió un error. Intenta nuevamente.';
-        this.errorMsg.set(msg);
+        this.errorMsg.set(err.error?.message || 'Ocurrió un error al enviar tu registro.');
+        console.error('Error:', err);
       }
     });
   }
 
-  private resetForm() {
-    this.form = {
-      nombres: '',
-      apellidos: '',
-      tipoDocumento: '',
-      numeroDocumento: '',
-      correo: '',
-      celular: '',
-      departamento: '',
-      provincia: '',
-      distrito: '',
-      sorteoId: null,
-      cantidadTickets: 1,
-    };
-    this.comprobanteFile = null;
+  cerrarModal() {
+    const isSuccess = this.successMsg() !== '';
+    this.successMsg.set('');
+    this.errorMsg.set('');
+    if (isSuccess) {
+      window.location.reload();
+    }
   }
 }

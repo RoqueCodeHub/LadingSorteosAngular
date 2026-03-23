@@ -1,201 +1,211 @@
-<!-- Page Header -->
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Contactos</h1>
-        <p class="page-subtitle">Información de contacto visible en la landing</p>
+<header class="dash-header mb-8">
+    <div class="header-left">
+        <p class="greeting-text">Configuración de Plataforma</p>
+        <h1 class="user-name">Directorio de Enlaces</h1>
     </div>
-    <button class="btn-primary" (click)="abrirModal()">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
-        Nuevo Contacto
-    </button>
+    <div class="header-right">
+        <button class="luxury-btn-gold px-6 py-3 flex items-center gap-2" (click)="abrirModal()">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Enlace
+        </button>
+    </div>
+</header>
+
+<div class="stats-row mb-6">
+    <div class="luxury-card stat-mini">
+        <span class="stat-mini-label">Total Registrados</span>
+        <span class="stat-mini-value text-white">{{ contactos().length }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-emerald-500/30">
+        <span class="stat-mini-label" style="color: #10b981;">Visibles (Públicos)</span>
+        <span class="stat-mini-value text-white">{{ totalActivos }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-zinc-500/30">
+        <span class="stat-mini-label" style="color: #94a3b8;">Ocultos</span>
+        <span class="stat-mini-value">{{ totalInactivos }}</span>
+    </div>
 </div>
 
-<!-- Stats -->
-<div class="stats-row">
-    <div class="stat-chip">
-        <span class="stat-chip-label">Total</span>
-        <span class="stat-chip-value">{{ contactos.length }}</span>
+<div class="luxury-card overflow-hidden">
+    @if (isLoading()) {
+    <div class="py-12 text-center text-amber-500 text-sm font-bold tracking-widest uppercase animate-pulse">
+        Sincronizando directorio...
     </div>
-    <div class="stat-chip stat-chip--success">
-        <span class="stat-chip-label">Activos</span>
-        <span class="stat-chip-value">{{ totalActivos }}</span>
-    </div>
-    <div class="stat-chip stat-chip--warning">
-        <span class="stat-chip-label">Inactivos</span>
-        <span class="stat-chip-value">{{ totalInactivos }}</span>
-    </div>
-</div>
-
-<!-- Table -->
-<div class="table-card">
-    <div class="table-wrapper">
-        <table class="data-table">
-            <thead>
+    } @else {
+    <div class="overflow-x-auto">
+        <table class="luxury-table w-full">
+            <thead class="border-b border-amber-500/10">
                 <tr>
-                    <th>#</th>
-                    <th>Tipo</th>
-                    <th>Etiqueta</th>
-                    <th>Valor / URL</th>
-                    <th>Orden</th>
+                    <th class="w-16">Orden</th>
+                    <th>Plataforma</th>
+                    <th>Etiqueta / Nombre</th>
+                    <th>Enlace / Destino</th>
                     <th>Estado</th>
-                    <th>Acciones</th>
+                    <th class="text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                @if (isLoading()) {
-                <tr><td colspan="7" class="td-empty">Cargando...</td></tr>
-                } @else {
-                    @for (c of contactos; track c.id) {
-                    <tr>
-                        <td class="td-id">{{ c.id }}</td>
-                        <td>
-                            <span class="tipo-badge tipo-badge--{{ c.tipo }}">{{ tipoLabel(c.tipo) }}</span>
-                        </td>
-                        <td class="td-etiqueta">{{ c.etiqueta }}</td>
-                        <td class="td-valor">{{ c.valor }}</td>
-                        <td class="td-orden">{{ c.orden }}</td>
-                        <td>
-                            <span class="badge" [class.badge--activo]="c.activo" [class.badge--cancelado]="!c.activo">
-                                {{ c.activo ? '● Activo' : '◌ Inactivo' }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn action-btn--edit" title="Editar" (click)="abrirModalEditar(c)">
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </button>
-                                <button class="action-btn action-btn--delete" title="Eliminar" (click)="abrirConfirmDelete(c)">
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    }
-                    @empty {
-                    <tr><td colspan="7" class="td-empty">No hay contactos registrados</td></tr>
-                    }
+                @for (c of contactos(); track c.id) {
+                <tr class="group hover:bg-white/5 transition-colors border-b border-white/5 last:border-0"
+                    [class.opacity-50]="!c.activo">
+                    <td class="text-zinc-500 font-bold text-xs">
+                        <span class="px-2 py-1 bg-black/30 rounded border border-white/5">#{{ c.orden }}</span>
+                    </td>
+                    <td>
+                        <span class="channel-badge" [ngClass]="'channel-' + c.tipo">
+                            {{ c.tipo | uppercase }}
+                        </span>
+                    </td>
+                    <td>
+                        <p class="font-bold text-white group-hover:text-amber-500 transition-colors">{{ c.etiqueta }}
+                        </p>
+                        @if (c.icono) { <p class="text-[10px] text-zinc-500">Icono: {{ c.icono }}</p> }
+                    </td>
+                    <td>
+                        <p class="text-xs text-zinc-400 truncate max-w-[200px]" title="{{ c.valor }}">{{ c.valor }}</p>
+                    </td>
+                    <td>
+                        <span class="status-dot-badge" [ngClass]="c.activo ? 'activo' : 'inactivo'">
+                            <span class="dot" [class.animate-pulse]="c.activo"></span>
+                            {{ c.activo ? 'Visible' : 'Oculto' }}
+                        </span>
+                    </td>
+                    <td class="text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button class="luxury-action-btn edit" title="Editar" (click)="abrirModal(c)">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                </svg>
+                            </button>
+                            <button class="luxury-action-btn delete" title="Eliminar" (click)="abrirConfirmDelete(c)">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6" class="py-12 text-center text-zinc-500 text-sm uppercase tracking-widest">
+                        Directorio vacío
+                    </td>
+                </tr>
                 }
             </tbody>
         </table>
     </div>
+    }
 </div>
 
-<!-- Modal Crear / Editar -->
 @if (isModalOpen()) {
 <div class="modal-overlay">
     <div class="modal-card">
-        <div class="modal-header">
-            <h3 class="modal-title">{{ editandoId() ? 'Editar Contacto' : 'Nuevo Contacto' }}</h3>
-            <button class="btn-close" (click)="cerrarModal()">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="modal-header border-b border-amber-500/20">
+            <h3 class="modal-title font-bold text-amber-500 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                {{ editandoId() ? 'Configurar Enlace' : 'Registrar Nuevo Enlace' }}
+            </h3>
+            <button class="luxury-action-btn" (click)="cerrarModal()" [disabled]="isSaving()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-5 h-5">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
-        <div class="modal-body">
-            <form [formGroup]="form" (ngSubmit)="guardar()" class="form-grid">
+        <form [formGroup]="form" (ngSubmit)="guardar()" class="modal-body p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <!-- Tipo -->
-                <div class="form-group">
-                    <label>Tipo de canal <span class="req">*</span></label>
-                    <select formControlName="tipo"
-                        [class.invalid]="form.get('tipo')?.invalid && form.get('tipo')?.touched">
-                        @for (t of tipos; track t.value) {
+                <div class="form-group col-span-full">
+                    <label class="form-label text-xs uppercase tracking-widest text-zinc-400">Plataforma / Tipo</label>
+                    <select class="luxury-input mt-1" formControlName="tipo">
+                        @for (t of tiposContacto; track t.value) {
                         <option [value]="t.value">{{ t.label }}</option>
                         }
                     </select>
-                    @if (fe('tipo')) { <span class="field-error">{{ fe('tipo') }}</span> }
                 </div>
 
-                <!-- Orden -->
+                <div class="form-group col-span-full">
+                    <label class="form-label text-xs uppercase tracking-widest text-zinc-400">Etiqueta Visible
+                        (Nombre)</label>
+                    <input type="text" class="luxury-input mt-1" formControlName="etiqueta"
+                        placeholder="Ej. Atención al Cliente 24/7">
+                </div>
+
+                <div class="form-group col-span-full">
+                    <label class="form-label text-xs uppercase tracking-widest text-zinc-400">Enlace / Número /
+                        Correo</label>
+                    <input type="text" class="luxury-input mt-1" formControlName="valor"
+                        placeholder="Ej. https://wa.me/51999999999">
+                </div>
+
                 <div class="form-group">
-                    <label>Orden de visualización</label>
-                    <input type="number" formControlName="orden" min="0" placeholder="0" />
-                    @if (fe('orden')) { <span class="field-error">{{ fe('orden') }}</span> }
+                    <label class="form-label text-xs uppercase tracking-widest text-zinc-400">Clase de Icono
+                        (Opcional)</label>
+                    <input type="text" class="luxury-input mt-1" formControlName="icono" placeholder="Ej. fa-whatsapp">
                 </div>
 
-                <!-- Etiqueta -->
-                <div class="form-group col-span-2">
-                    <label>Etiqueta (texto visible) <span class="req">*</span></label>
-                    <input type="text" formControlName="etiqueta" placeholder="Ej: +51 983 379 056"
-                        [class.invalid]="form.get('etiqueta')?.invalid && form.get('etiqueta')?.touched" />
-                    @if (fe('etiqueta')) { <span class="field-error">{{ fe('etiqueta') }}</span> }
-                </div>
-
-                <!-- Valor / URL -->
-                <div class="form-group col-span-2">
-                    <label>Valor / URL <span class="req">*</span></label>
-                    <input type="text" formControlName="valor"
-                        placeholder="Ej: https://wa.me/51983379056 o mailto:correo@gmail.com"
-                        [class.invalid]="form.get('valor')?.invalid && form.get('valor')?.touched" />
-                    <small class="form-hint">Para WhatsApp: https://wa.me/51XXXXXXXXX · Para correo: mailto:correo&#64;gmail.com</small>
-                    @if (fe('valor')) { <span class="field-error">{{ fe('valor') }}</span> }
-                </div>
-
-                <!-- Icono -->
                 <div class="form-group">
-                    <label>Icono (nombre)</label>
-                    <input type="text" formControlName="icono" placeholder="Ej: whatsapp, mail, instagram" />
-                    @if (fe('icono')) { <span class="field-error">{{ fe('icono') }}</span> }
+                    <label class="form-label text-xs uppercase tracking-widest text-zinc-400">Orden de Aparición</label>
+                    <input type="number" class="luxury-input mt-1" formControlName="orden" min="0">
                 </div>
 
-                <!-- Activo -->
-                <div class="form-group form-group--check">
-                    <label class="check-label">
-                        <input type="checkbox" formControlName="activo" class="check-input" />
-                        <span>Visible en la landing</span>
-                    </label>
+                <div class="form-group col-span-full mt-4 p-4 border border-zinc-700 rounded-xl bg-black/20 flex items-center justify-between cursor-pointer"
+                    (click)="toggleActivoControl()">
+                    <div>
+                        <p class="text-sm font-bold text-white">Visibilidad en la Landing Page</p>
+                        <p class="text-xs text-zinc-500">¿Este enlace será visible para el público?</p>
+                    </div>
+                    <div class="luxury-toggle scale-125" [class.on]="form.get('activo')?.value">
+                        <span class="toggle-knob"></span>
+                    </div>
                 </div>
+            </div>
 
-                <div class="modal-footer col-span-2">
-                    <button type="button" class="btn-cancel" (click)="cerrarModal()" [disabled]="isSaving()">Cancelar</button>
-                    <button type="submit" class="btn-submit" [disabled]="form.invalid || isSaving()">
-                        {{ isSaving() ? 'Guardando...' : (editandoId() ? 'Actualizar' : 'Crear Contacto') }}
-                    </button>
-                </div>
-
-            </form>
-        </div>
+            <div class="modal-footer mt-8 flex justify-end gap-3 pt-4 border-t border-amber-500/10">
+                <button type="button"
+                    class="px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
+                    (click)="cerrarModal()" [disabled]="isSaving()">Cancelar</button>
+                <button type="submit" class="luxury-btn-gold px-6 py-2" [disabled]="isSaving() || form.invalid">
+                    {{ isSaving() ? 'Guardando...' : 'Guardar Enlace' }}
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 }
 
-<!-- Modal Confirmar Eliminación -->
 @if (confirmDeleteId()) {
 <div class="modal-overlay">
-    <div class="modal-card modal-card--sm">
-        <div class="modal-header">
-            <h3 class="modal-title modal-title--danger">Eliminar Contacto</h3>
-            <button class="btn-close" (click)="cancelarEliminar()">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-        <div class="modal-body delete-body">
-            <div class="delete-icon">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="modal-card modal-card--sm border border-red-500/20">
+        <div class="modal-body p-8 text-center">
+            <div
+                class="w-16 h-16 mx-auto rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/30 mb-6">
+                <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
             </div>
-            <p class="delete-msg">
-                ¿Eliminar el contacto <strong>{{ confirmDeleteLabel() }}</strong>?
-                Esta acción no se puede deshacer.
-            </p>
-            <div class="modal-footer">
-                <button class="btn-cancel" (click)="cancelarEliminar()" [disabled]="isDeleting()">Cancelar</button>
-                <button class="btn-delete" (click)="confirmarEliminar()" [disabled]="isDeleting()">
-                    {{ isDeleting() ? 'Eliminando...' : 'Sí, eliminar' }}
+            <h3 class="text-lg font-bold text-white mb-2">¿Eliminar Enlace?</h3>
+            <p class="text-xs text-zinc-400 mb-8">Estás a punto de borrar el canal <span
+                    class="text-amber-500 font-bold">"{{ confirmDeleteLabel() }}"</span>. Esto lo quitará de la web
+                inmediatamente.</p>
+
+            <div class="flex gap-3 justify-center">
+                <button
+                    class="px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white bg-white/5 transition-colors"
+                    (click)="cancelarEliminar()" [disabled]="isDeleting()">Cancelar</button>
+                <button
+                    class="px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-widest text-white bg-red-500 hover:bg-red-600 transition-colors shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                    (click)="confirmarEliminar()" [disabled]="isDeleting()">
+                    {{ isDeleting() ? 'Eliminando...' : 'Sí, Eliminar' }}
                 </button>
             </div>
         </div>

@@ -1,0 +1,123 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #e2f4f6;
+    background: transparent;
+}
+
+/* ===== HEADER ===== */
+.dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.greeting-text {
+    font-size: 10px;
+    color: #b8860b;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.user-name {
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: #ffffff;
+    margin-top: 4px;
+    letter-spacing: 1px;
+}
+
+/* ===== LUXURY CARDS & STATS ===== */
+.luxury-card {
+    background: rgba(6, 22, 26, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(184, 134, 11, 0.15);
+    border-radius: 1.5rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.stat-mini {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.3s ease;
+}
+
+.stat-mini:hover {
+    transform: translateY(-5px);
+    border-color: rgba(184, 134, 11, 0.4);
+}
+
+.stat-mini-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(226, 244, 246, 0.5);
+    font-weight: 600;
+}
+
+.stat-mini-value {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+/* ===== PAGINACIÓN ===== */
+.page-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    background: transparent;
+    transition: all 0.3s;
+    border: 1px solid transparent;
+}
+
+.page-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+
+.page-btn.active {
+    background: rgba(184, 134, 11, 0.15);
+    color: #f59e0b;
+    border-color: rgba(184, 134, 11, 0.3);
+}
+
+.page-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* ===== MODALES GLASSMORPHISM ===== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+}

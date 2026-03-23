@@ -1,13 +1,13 @@
 /* ============================================
-   GANADORES SLIDER
-   Primary:   #2D6E76
-   Secondary: #9AD2D9
-   Dark bg:   #041215
+   GANADORES SLIDER - "Luxury Money"
+   Primary:   #f59e0b (Gold / Amber)
+   Dark bg:   #09090b (Zinc 950)
+   Accents:   #10b981 (Emerald)
    ============================================ */
 
 /* ── Sección ── */
 .gan-section {
-    background: #041215;
+    background: #09090b;
     padding: 5.5rem 1.5rem 5rem;
     font-family: 'Inter', system-ui, sans-serif;
     position: relative;
@@ -19,295 +19,239 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 80% 50% at 50% 30%, rgba(45, 110, 118, 0.12) 0%, transparent 65%);
+    background: radial-gradient(ellipse 80% 50% at 50% 30%, rgba(245, 158, 11, 0.08) 0%, transparent 65%);
     pointer-events: none;
 }
 
-/* Separador superior */
+/* Separador superior sutil */
 .gan-section::after {
     content: '';
     position: absolute;
-    top: 0; left: 8%; right: 8%;
+    top: 0;
+    left: 8%;
+    right: 8%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.18), transparent);
+    background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.3), transparent);
 }
 
 /* ── Encabezado ── */
 .gan-header {
     position: relative;
     text-align: center;
-    max-width: 600px;
-    margin: 0 auto 3.5rem;
+    margin-bottom: 3.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
 }
 
 .gan-tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.32rem 0.9rem;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    background: rgba(16, 185, 129, 0.1);
+    /* Toque Esmeralda (Confianza) */
+    border: 1px solid rgba(16, 185, 129, 0.25);
     border-radius: 9999px;
-    background: rgba(45, 110, 118, 0.18);
-    border: 1px solid rgba(154, 210, 217, 0.28);
-    color: #9AD2D9;
-    font-size: 0.7rem;
+    color: #10b981;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
 }
 
 .gan-title {
-    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-size: 2.25rem;
     font-weight: 800;
-    color: #fff;
-    letter-spacing: -0.02em;
-    margin: 0;
+    color: #ffffff;
+    margin: 0 0 0.75rem 0;
 }
 
 .gan-title-accent {
-    color: #9AD2D9;
+    color: #f59e0b;
 }
 
 .gan-subtitle {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.45);
-    line-height: 1.6;
-    max-width: 480px;
-    margin: 0;
+    font-size: 1rem;
+    color: #a1a1aa;
+    max-width: 500px;
+    margin: 0 auto;
 }
 
-/* ── Slider outer (wrapper + flechas) ── */
+/* ── Slider Layout ── */
 .gan-slider-outer {
     position: relative;
-    max-width: 1100px;
+    max-width: 80rem;
     margin: 0 auto;
     display: flex;
     align-items: center;
     gap: 1rem;
 }
 
-/* ── Flechas ── */
-.gan-arrow {
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(154, 210, 217, 0.18);
-    color: #9AD2D9;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.22s ease;
-}
-
-.gan-arrow svg {
-    width: 18px;
-    height: 18px;
-}
-
-.gan-arrow:hover:not(:disabled) {
-    background: rgba(45, 110, 118, 0.25);
-    border-color: rgba(154, 210, 217, 0.45);
-    color: #c5e8ec;
-}
-
-.gan-arrow:disabled {
-    opacity: 0.25;
-    cursor: not-allowed;
-}
-
-/* ── Wrapper del slider (overflow hidden) ── */
-.gan-wrapper {
+.gan-slider-window {
     flex: 1;
     overflow: hidden;
-    min-width: 0; /* important for flex child overflow */
+    position: relative;
+    padding: 1rem 0;
 }
 
-/* ── Track (flex de cards) ── */
 .gan-track {
     display: flex;
-    gap: 24px;
-    /* transform se aplica via [ngStyle] */
+    gap: 1.5rem;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
 }
 
-/* ── Card de ganador ── */
+/* ── Card (Tarjeta de Ganador) ── */
 .gan-card {
     flex-shrink: 0;
-    /* width se aplica via [style.width.px] */
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(154, 210, 217, 0.10);
+    background: rgba(24, 24, 27, 0.6);
+    /* Zinc 900 con transparencia */
+    border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 1.5rem;
-    padding: 2rem 1.5rem 1.75rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    position: relative;
+    padding: 2rem;
     text-align: center;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
     overflow: hidden;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
 }
 
 .gan-card:hover {
-    border-color: rgba(154, 210, 217, 0.28);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(45, 110, 118, 0.14);
+    border-color: rgba(245, 158, 11, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.1);
 }
 
-/* Brillo en esquina superior */
-.gan-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 20%; right: 20%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.30), transparent);
-}
-
-/* ── Corona ── */
-.gan-crown {
-    color: #9AD2D9;
-    opacity: 0.70;
-    margin-bottom: 0.25rem;
-}
-
-/* ── Avatar ── */
 .gan-avatar-wrap {
-    position: relative;
-    width: 80px;
-    height: 80px;
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 1.25rem;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    /* Borde dorado */
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
 }
 
 .gan-avatar {
-    width: 80px;
-    height: 80px;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    object-position: center;
-    position: relative;
-    z-index: 1;
+    background: #09090b;
+    border: 2px solid #09090b;
 }
 
-/* Anillo animado */
-.gan-avatar-ring {
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    background: linear-gradient(135deg, #2D6E76, #9AD2D9, #2D6E76) border-box;
-    -webkit-mask:
-        linear-gradient(#fff 0 0) padding-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: destination-out;
-    mask-composite: exclude;
-    animation: ring-spin 4s linear infinite;
-}
-
-@keyframes ring-spin {
-    to { transform: rotate(360deg); }
-}
-
-/* Check verificado */
-.gan-verified {
-    position: absolute;
-    bottom: -2px;
-    right: -2px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2D6E76, #9AD2D9);
-    border: 2px solid #041215;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    z-index: 2;
-}
-
-/* ── Textos ── */
-.gan-nombre {
-    font-size: 1.05rem;
+.gan-name {
+    font-size: 1.15rem;
     font-weight: 700;
-    color: #fff;
-    margin: 0;
+    color: #ffffff;
+    margin: 0 0 0.25rem 0;
 }
 
 .gan-sorteo {
-    font-size: 0.75rem;
-    color: rgba(154, 210, 217, 0.60);
-    margin: 0;
+    font-size: 0.8rem;
+    color: #a1a1aa;
+    margin: 0 0 1rem 0;
     line-height: 1.4;
+    height: 2.2rem;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
-/* ── Separador ── */
-.gan-divider {
-    width: 40px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.30), transparent);
-    margin: 0.25rem 0;
-}
-
-/* ── Premio ── */
+/* ── Premio Especial ── */
 .gan-premio-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px dashed rgba(245, 158, 11, 0.3);
+    border-radius: 1rem;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
 }
 
 .gan-premio-label {
-    font-size: 0.62rem;
+    font-size: 0.65rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    color: rgba(154, 210, 217, 0.50);
+    letter-spacing: 0.1em;
+    color: #f59e0b;
     text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.25rem;
 }
 
 .gan-premio {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #9AD2D9;
-    line-height: 1.35;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
     margin: 0;
 }
 
 /* ── Fecha ── */
 .gan-fecha {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: #71717a;
+    font-weight: 500;
+}
+
+/* ── Controles (Flechas) ── */
+.gan-arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(24, 24, 27, 0.8);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.28);
-    margin-top: 0.25rem;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+.gan-arrow:hover:not(:disabled) {
+    background: #f59e0b;
+    color: #09090b;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+}
+
+.gan-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #71717a;
 }
 
 /* ── Dots ── */
 .gan-dots {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 2rem;
+    gap: 8px;
+    margin-top: 2.5rem;
+    position: relative;
+    z-index: 10;
 }
 
 .gan-dot {
+    width: 24px;
     height: 4px;
-    width: 18px;
     border-radius: 9999px;
-    background: rgba(154, 210, 217, 0.22);
+    background: rgba(255, 255, 255, 0.15);
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
     padding: 0;
 }
 
-.gan-dot--active {
-    width: 32px;
-    background: #9AD2D9;
-}
-
-.gan-dot:hover:not(.gan-dot--active) {
-    background: rgba(154, 210, 217, 0.45);
+.gan-dot.active {
+    width: 40px;
+    background: #f59e0b;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
 }

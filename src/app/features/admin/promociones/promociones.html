@@ -1,200 +1,244 @@
-<!-- Page Header -->
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Promociones</h1>
-        <p class="page-subtitle">Gestiona los paquetes de tickets con precio especial</p>
+<header class="dash-header mb-8">
+    <div class="header-left">
+        <p class="greeting-text">Estrategia de Ventas</p>
+        <h1 class="user-name">Bóveda de Promociones</h1>
     </div>
-    <button class="btn-nueva" (click)="openCrear()">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
-        Nueva promo
+    <div class="header-right">
+        <button class="luxury-btn-gold px-6 py-3 flex items-center gap-2" (click)="openCrear()">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nueva Oferta Especial
+        </button>
+    </div>
+</header>
+
+<div class="stats-row mb-6">
+    <div class="luxury-card stat-mini">
+        <span class="stat-mini-label">Total Ofertas</span>
+        <span class="stat-mini-value text-white">{{ promos().length }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-emerald-500/30">
+        <span class="stat-mini-label" style="color: #10b981;">Activas y Vigentes</span>
+        <span class="stat-mini-value">{{ totalVigentes() }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-red-500/30">
+        <span class="stat-mini-label" style="color: #ef4444;">Inactivas / Caducadas</span>
+        <span class="stat-mini-value">{{ totalInactivas() }}</span>
+    </div>
+</div>
+
+<div class="table-toolbar mb-4 flex gap-4">
+    <div class="flex-1 max-w-xs">
+        <select class="admin-input w-full" [(ngModel)]="filtroSorteoId" (change)="cargarPromociones()">
+            <option value="">Todas las campañas</option>
+            @for (sorteo of sorteos(); track sorteo.id) {
+            <option [value]="sorteo.id">{{ sorteo.title }}</option>
+            }
+        </select>
+    </div>
+    <button class="px-4 py-2 rounded-lg bg-zinc-800 text-white hover:bg-zinc-700 transition"
+        (click)="cargarPromociones()">
+        Actualizar Lista
     </button>
 </div>
 
-<!-- Filtros -->
-<div class="filters-bar">
-    <select class="filter-select" [(ngModel)]="filtroSorteoId" (change)="load()" name="filtroSorteo">
-        <option value="">Todos los sorteos</option>
-        @for (s of sorteos(); track s.id) {
-        <option [value]="s.id">{{ s.title }}</option>
-        }
-    </select>
-</div>
-
-<!-- Tabla -->
-<div class="table-card">
-
+<div class="luxury-table-container">
     @if (isLoading()) {
-    <div class="loading-state">
-        <div class="loading-spinner"></div>
-        <span>Cargando promociones...</span>
+    <div class="p-12 text-center text-zinc-500 animate-pulse">
+        Sincronizando con la bóveda de promociones...
+    </div>
+    } @else if (promos().length === 0) {
+    <div class="p-12 text-center text-zinc-500">
+        No hay promociones registradas para esta vista.
     </div>
     } @else {
-
-    <div class="table-wrapper">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Sorteo</th>
-                    <th>Nombre</th>
-                    <th>Tickets</th>
-                    <th>Precio</th>
-                    <th>Vigencia</th>
-                    <th>Estado</th>
-                    <th>Activo</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (p of promos(); track p.id) {
-                <tr>
-                    <td class="td-id">{{ p.id }}</td>
-                    <td class="td-sorteo">{{ p.sorteo_title ?? '—' }}</td>
-                    <td class="td-nombre">{{ p.nombre }}</td>
-                    <td class="td-center">{{ p.cantidad_tickets }}</td>
-                    <td class="td-precio">S/ {{ formatPrice(p.precio_promo) }}</td>
-                    <td class="td-vigencia">
-                        <span class="date-range">{{ formatDate(p.fecha_inicio) }}</span>
-                        <span class="date-sep">→</span>
-                        <span class="date-range">{{ formatDate(p.fecha_fin) }}</span>
-                    </td>
-                    <td>
-                        <span class="badge"
-                            [class.badge--vigente]="p.activo && p.vigente"
-                            [class.badge--vencida]="p.activo && !p.vigente"
-                            [class.badge--off]="!p.activo">
-                            {{ statusLabel(p) }}
-                        </span>
-                    </td>
-                    <td class="td-center">
-                        <button class="toggle-btn" [class.toggle-btn--on]="p.activo"
-                            [disabled]="togglingId() === p.id"
-                            (click)="toggleActivo(p)"
-                            [title]="p.activo ? 'Desactivar' : 'Activar'">
-                            <span class="toggle-thumb"></span>
+    <table class="luxury-table">
+        <thead>
+            <tr>
+                <th>Campaña</th>
+                <th>Oferta</th>
+                <th>Tickets</th>
+                <th>Precio Total</th>
+                <th>Unitario</th>
+                <th>Vigencia</th>
+                <th>Estado</th>
+                <th class="text-right">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (promo of promos(); track promo.id) {
+            <tr>
+                <td>
+                    <span class="text-amber-500 font-medium">{{ promo.sorteo_title || 'General' }}</span>
+                </td>
+                <td>
+                    <div class="font-bold text-white">{{ promo.nombre }}</div>
+                </td>
+                <td>
+                    <span class="px-2 py-1 rounded-md bg-white/5 text-zinc-300 font-mono text-sm">
+                        {{ promo.cantidad_tickets }}x
+                    </span>
+                </td>
+                <td>
+                    <span class="text-emerald-400 font-bold">S/ {{ promo.precio_promo | number:'1.2-2' }}</span>
+                </td>
+                <td>
+                    <span class="text-zinc-500 text-sm">S/ {{ promo.precio_unitario | number:'1.2-2' }}</span>
+                </td>
+                <td>
+                    <div class="text-xs text-zinc-400 flex flex-col gap-1">
+                        <span>Inicia: <span class="text-zinc-300">{{ promo.fecha_inicio | date:'dd/MM/yy HH:mm'
+                                }}</span></span>
+                        <span>Termina: <span class="text-zinc-300">{{ promo.fecha_fin | date:'dd/MM/yy HH:mm'
+                                }}</span></span>
+                    </div>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <button (click)="toggleEstado(promo)"
+                            class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none"
+                            [ngClass]="promo.activo ? 'bg-emerald-500' : 'bg-zinc-600'">
+                            <span class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                                [ngClass]="promo.activo ? 'translate-x-5' : 'translate-x-1'"></span>
                         </button>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <button class="action-btn action-btn--edit" title="Editar" (click)="openEditar(p)">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </button>
-                            <button class="action-btn action-btn--reject" title="Eliminar" (click)="askDelete(p)">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-                }
-                @empty {
-                <tr>
-                    <td colspan="9" class="td-empty">No hay promociones registradas</td>
-                </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    }<!-- /else loading -->
-
+                        @if (promo.vigente) {
+                        <span class="text-[10px] uppercase tracking-wider text-emerald-500 font-bold">Vigente</span>
+                        } @else {
+                        <span class="text-[10px] uppercase tracking-wider text-red-500 font-bold">Caducada</span>
+                        }
+                    </div>
+                </td>
+                <td class="text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button class="luxury-action-btn edit" title="Editar" (click)="openEditar(promo)">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                        </button>
+                        <button class="luxury-action-btn delete" title="Eliminar" (click)="prepararEliminar(promo)">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    }
 </div>
 
-<!-- Modal Crear / Editar -->
-@if (modalOpen()) {
-<div class="modal-overlay" (click)="cerrarModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-
-        <div class="modal-header">
-            <p class="modal-title">{{ editandoId() ? 'Editar promoción' : 'Nueva promoción' }}</p>
-            <button class="modal-close" (click)="cerrarModal()">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+@if (mostrarModal()) {
+<div class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header flex justify-between items-center p-6 border-b border-white/5">
+            <h2 class="text-xl font-bold text-white">
+                {{ isEditMode() ? 'Editar Oferta' : 'Nueva Oferta VIP' }}
+            </h2>
+            <button class="text-zinc-500 hover:text-white transition" (click)="cerrarModal()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
+        <div class="modal-body p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        <div class="form-grid">
+                <div class="form-group md:col-span-2">
+                    <label class="admin-label">Campaña Asociada *</label>
+                    <select class="admin-input w-full" [(ngModel)]="promoActual.sorteo_id">
+                        <option [ngValue]="undefined" disabled>Selecciona una campaña</option>
+                        @for (sorteo of sorteos(); track sorteo.id) {
+                        <option [value]="sorteo.id">{{ sorteo.title }}</option>
+                        }
+                    </select>
+                </div>
 
-            <div class="field field--full">
-                <label class="field-label">Sorteo <span class="req">*</span></label>
-                <select class="field-input" [(ngModel)]="form.sorteo_id" name="sorteo_id">
-                    <option [ngValue]="null">Seleccionar sorteo...</option>
-                    @for (s of sorteos(); track s.id) {
-                    <option [ngValue]="s.id">{{ s.title }}</option>
-                    }
-                </select>
+                <div class="form-group md:col-span-2">
+                    <label class="admin-label">Nombre de la Promoción *</label>
+                    <input type="text" class="admin-input w-full" placeholder="Ej: Paquete Oro"
+                        [(ngModel)]="promoActual.nombre">
+                </div>
+
+                <div class="form-group">
+                    <label class="admin-label">Cantidad de Tickets *</label>
+                    <input type="number" class="admin-input w-full" min="1" [(ngModel)]="promoActual.cantidad_tickets">
+                </div>
+
+                <div class="form-group">
+                    <label class="admin-label">Precio de Promoción (S/) *</label>
+                    <input type="number" step="0.01" class="admin-input w-full" placeholder="0.00"
+                        [(ngModel)]="promoActual.precio_promo">
+                </div>
+
+                <div class="form-group">
+                    <label class="admin-label">Fecha de Inicio *</label>
+                    <input type="datetime-local" class="admin-input w-full" [(ngModel)]="promoActual.fecha_inicio">
+                </div>
+
+                <div class="form-group">
+                    <label class="admin-label">Fecha de Fin *</label>
+                    <input type="datetime-local" class="admin-input w-full" [(ngModel)]="promoActual.fecha_fin">
+                </div>
+
+                <div class="form-group md:col-span-2 flex items-center gap-3 mt-2">
+                    <label class="admin-label mb-0">Estado Inicial:</label>
+                    <button (click)="promoActual.activo = !promoActual.activo"
+                        class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none"
+                        [ngClass]="promoActual.activo ? 'bg-emerald-500' : 'bg-zinc-600'">
+                        <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                            [ngClass]="promoActual.activo ? 'translate-x-6' : 'translate-x-1'"></span>
+                    </button>
+                    <span class="text-sm text-zinc-300 font-bold uppercase tracking-widest">{{ promoActual.activo ?
+                        'Activo' : 'Inactivo' }}</span>
+                </div>
+
             </div>
-
-            <div class="field field--full">
-                <label class="field-label">Nombre <span class="req">*</span></label>
-                <input class="field-input" type="text" placeholder="Ej: Promo especial, Pack ahorro..."
-                    [(ngModel)]="form.nombre" name="nombre" />
-            </div>
-
-            <div class="field">
-                <label class="field-label">Cant. tickets</label>
-                <input class="field-input" type="number" min="1"
-                    [(ngModel)]="form.cantidad_tickets" name="cantidad_tickets" />
-            </div>
-
-            <div class="field">
-                <label class="field-label">Precio (S/)</label>
-                <input class="field-input" type="number" min="0" step="0.01"
-                    [(ngModel)]="form.precio_promo" name="precio_promo" />
-            </div>
-
-            <div class="field">
-                <label class="field-label">Fecha inicio</label>
-                <input class="field-input" type="datetime-local"
-                    [(ngModel)]="form.fecha_inicio" name="fecha_inicio" />
-            </div>
-
-            <div class="field">
-                <label class="field-label">Fecha fin</label>
-                <input class="field-input" type="datetime-local"
-                    [(ngModel)]="form.fecha_fin" name="fecha_fin" />
-            </div>
-
-            <div class="field field--full field--toggle-row">
-                <span class="field-label">Activo</span>
-                <button class="toggle-btn" [class.toggle-btn--on]="form.activo"
-                    (click)="form.activo = !form.activo" type="button">
-                    <span class="toggle-thumb"></span>
-                </button>
-                <span class="toggle-hint">{{ form.activo ? 'Habilitada' : 'Deshabilitada' }}</span>
-            </div>
-
         </div>
-
-        <div class="modal-footer">
-            <button class="btn-cancel" (click)="cerrarModal()">Cancelar</button>
-            <button class="btn-save" [disabled]="isSaving()" (click)="save()">
-                @if (isSaving()) { <span class="btn-spinner"></span> }
-                {{ editandoId() ? 'Guardar cambios' : 'Crear promoción' }}
+        <div class="modal-footer p-6 border-t border-white/5 flex justify-end gap-3">
+            <button class="px-5 py-2 rounded-lg text-sm font-bold text-zinc-400 hover:text-white transition"
+                (click)="cerrarModal()">
+                Cancelar
+            </button>
+            <button class="luxury-btn-gold px-6 py-2 text-sm disabled:opacity-50" (click)="guardarPromo()"
+                [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : 'Guardar Oferta' }}
             </button>
         </div>
-
     </div>
 </div>
 }
 
-<!-- Modal confirmar eliminar -->
-@if (confirmDeleteId()) {
-<div class="modal-overlay" (click)="cancelDelete()">
-    <div class="confirm-box" (click)="$event.stopPropagation()">
-        <p class="confirm-title">¿Eliminar promoción?</p>
-        <p class="confirm-desc">Se eliminará "<strong>{{ confirmDeleteNombre() }}</strong>" de forma permanente.</p>
-        <div class="confirm-actions">
-            <button class="btn-cancel" (click)="cancelDelete()">Cancelar</button>
-            <button class="btn-delete" (click)="executeDelete()">Eliminar</button>
+@if (mostrarModalEliminar()) {
+<div class="modal-overlay">
+    <div class="modal-card max-w-sm text-center p-8 mx-auto">
+        <div
+            class="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/30 mb-6 mx-auto shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+            <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-2">¿Eliminar Oferta?</h3>
+        <p class="text-sm text-zinc-400 mb-8">Estás a punto de borrar la promoción <br><span
+                class="text-amber-500 font-bold text-base">"{{ confirmDeleteNombre() }}"</span>.<br> Esta acción no se
+            puede deshacer.</p>
+
+        <div class="flex gap-3 justify-center">
+            <button
+                class="px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white bg-white/5 transition-colors"
+                (click)="cerrarModalEliminar()">
+                Cancelar
+            </button>
+            <button
+                class="px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-widest text-white bg-red-500 hover:bg-red-600 transition-colors shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                (click)="confirmarEliminar()">
+                Sí, Eliminar
+            </button>
         </div>
     </div>
 </div>

@@ -1,7 +1,7 @@
 /* ============================================
-   HOME PAGE – Hero Slider (full-screen)
-   Primary:   #2D6E76  (teal dark)
-   Secondary: #9AD2D9  (teal light)
+   HOME PAGE – "Luxury Money" Hero Slider
+   Primary:   #f59e0b  (Amber/Gold)
+   Dark:      #09090b  (Zinc 950 - Almost Black)
    ============================================ */
 
 /* ---------- Hero wrapper ---------- */
@@ -9,14 +9,14 @@
     position: relative;
     width: 100%;
     height: 100vh;
-    /* Pull up to cover header area (h-16 = 4rem mobile) */
     margin-top: -4rem;
+    /* Sube para cubrir el header */
     overflow: hidden;
-    background-color: #06161a;
+    background-color: #09090b;
+    /* Fondo base súper oscuro */
     font-family: 'Inter', system-ui, sans-serif;
 }
 
-/* md: header height h-20 = 5rem */
 @media (min-width: 768px) {
     .hero-section {
         margin-top: -5rem;
@@ -45,107 +45,89 @@
 .slide-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        to top,
-        rgba(6, 22, 26, 0.95) 0%,
-        rgba(10, 40, 46, 0.72) 38%,
-        rgba(20, 60, 68, 0.52) 65%,
-        rgba(30, 80, 90, 0.30) 100%
-    );
+    /* Degradado oscuro sobre la foto, con un ligerísimo brillo esmeralda abajo */
+    background: linear-gradient(to top, #09090b 5%, rgba(9, 9, 11, 0.7) 40%, rgba(9, 9, 11, 0.4) 100%);
+    box-shadow: inset 0 -80px 100px -50px rgba(16, 185, 129, 0.15);
 }
 
-/* ---------- Content overlay ---------- */
+/* ---------- Content positioning ---------- */
 .hero-content {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    z-index: 10;
+    height: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 2rem 1.5rem;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    /* Top padding: header height + breathing room */
-    padding: 5.5rem 1.5rem 3rem;
-    z-index: 20;
+    justify-content: flex-end;
+    /* Alineado hacia abajo */
 }
 
 @media (min-width: 768px) {
     .hero-content {
-        padding: 7rem 3.5rem 3.5rem;
+        padding: 8rem 2rem 4rem 2rem;
     }
 }
 
-@media (min-width: 1024px) {
-    .hero-content {
-        padding: 8rem 5rem 4rem;
-    }
-}
-
-/* ---------- Branding badge ---------- */
-.hero-badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.75rem;
-    background: rgba(45, 110, 118, 0.30);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(154, 210, 217, 0.30);
-}
-
-/* ---------- Slide text ---------- */
+/* ---------- Texts ---------- */
 .slide-text {
     position: absolute;
+    bottom: 0;
+    left: 0;
     opacity: 0;
     transform: translateY(20px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+    transition: all 0.5s ease;
     pointer-events: none;
-    max-width: 44rem;
 }
 
 .slide-text.active {
-    position: static;
+    position: relative;
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
 }
 
-/* Tag pill */
 .slide-tag {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    margin-bottom: 1rem;
     padding: 0.25rem 0.75rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
     border-radius: 9999px;
-    margin-bottom: 1rem;
-    background: rgba(45, 110, 118, 0.30);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(154, 210, 217, 0.35);
 }
 
-/* Title */
 .slide-title {
-    font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+    font-size: 2.5rem;
     font-weight: 800;
-    color: #fff;
+    color: #ffffff;
     line-height: 1.1;
-    margin-bottom: 1rem;
-    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+    max-width: 800px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
 }
 
-/* Subtitle */
+@media (min-width: 768px) {
+    .slide-title {
+        font-size: 4rem;
+    }
+}
+
 .slide-subtitle {
-    font-size: clamp(1rem, 1.8vw, 1.2rem);
-    color: #c5e8ec;
-    opacity: 0.9;
-    max-width: 38rem;
-    line-height: 1.65;
+    font-size: 1.125rem;
+    color: #d4d4d8;
+    max-width: 600px;
     margin-bottom: 2rem;
 }
 
-/* ---------- CTA Buttons ---------- */
+/* ---------- Buttons ---------- */
 .hero-cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
 
 .btn-primary {
@@ -153,20 +135,24 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.8rem 2rem;
-    background: linear-gradient(135deg, #2D6E76 0%, #1a4d55 100%);
-    color: #fff;
-    font-weight: 600;
-    font-size: 0.9375rem;
+    /* Botón Dorado Vibrante */
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #09090b;
+    /* Letras oscuras para contraste */
+    font-weight: 800;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     border-radius: 0.875rem;
     border: none;
     cursor: pointer;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 20px rgba(45, 110, 118, 0.5);
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, #3a8a94 0%, #2D6E76 100%);
-    box-shadow: 0 6px 28px rgba(45, 110, 118, 0.65);
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.6);
     transform: translateY(-2px);
 }
 
@@ -175,40 +161,37 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.8rem 2rem;
-    background: rgba(154, 210, 217, 0.08);
-    color: #9AD2D9;
+    background: rgba(245, 158, 11, 0.05);
+    color: #f59e0b;
+    /* Texto dorado */
     font-weight: 600;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     border-radius: 0.875rem;
-    border: 1.5px solid rgba(154, 210, 217, 0.30);
+    border: 1px solid rgba(245, 158, 11, 0.4);
     cursor: pointer;
-    transition: all 0.25s ease;
-    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
 }
 
 .btn-outline:hover {
-    background: rgba(154, 210, 217, 0.18);
-    border-color: rgba(154, 210, 217, 0.55);
-    color: #e2f4f6;
-    transform: translateY(-2px);
+    background: rgba(245, 158, 11, 0.15);
+    border-color: #f59e0b;
 }
 
-/* ---------- Dot indicators ---------- */
+/* ---------- Navigation Dots ---------- */
 .slider-dot {
-    height: 4px;
-    width: 20px;
-    border-radius: 99px;
-    background: rgba(154, 210, 217, 0.30);
+    width: 3rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.2);
     border: none;
     cursor: pointer;
-    transition: all 0.35s ease;
+    transition: all 0.3s ease;
+    padding: 0;
 }
 
 .slider-dot.active {
-    width: 36px;
-    background: #9AD2D9;
-}
-
-.slider-dot:hover:not(.active) {
-    background: rgba(154, 210, 217, 0.60);
+    background-color: #f59e0b;
+    /* Dot dorado */
+    width: 4rem;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
 }

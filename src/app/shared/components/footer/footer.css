@@ -1,113 +1,260 @@
 /* ============================================
-   FOOTER
-   Primary:   #2D6E76
-   Secondary: #9AD2D9
-   Dark bg:   #030e11
+   FOOTER - "Luxury Money" Style (Corrected)
+   Primary:   #f59e0b (Gold / Amber)
+   Dark bg:   #050505 (Deep Carbon)
+   Text:      #a1a1aa (Zinc Light)
    ============================================ */
 
 .footer {
-    background: #030e11;
+    background: #050505;
+    /* Fondo ultra oscuro */
+    color: #a1a1aa;
+    /* Gris claro suave */
     font-family: 'Inter', system-ui, sans-serif;
     position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    /* Borde superior sutil */
+    overflow: hidden;
 }
 
+/* Glow VIP sutil en el fondo inferior */
 .footer::before {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.22), #2D6E76, rgba(154, 210, 217, 0.22), transparent);
+    bottom: -10%;
+    left: 30%;
+    right: 30%;
+    height: 40%;
+    background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.04) 0%, transparent 70%);
+    pointer-events: none;
 }
 
 .footer-body {
-    max-width: 1100px;
+    max-width: 80rem;
+    /* max-w-7xl */
     margin: 0 auto;
-    padding: 3.5rem 1.5rem 2.5rem;
+    padding: 5rem 1.5rem;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 3.5rem;
+    position: relative;
+    z-index: 10;
 }
 
-@media (min-width: 640px) {
-    .footer-body { grid-template-columns: repeat(2, 1fr); }
+/* Columna de Marca */
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+    text-decoration: none;
 }
-
-@media (min-width: 1024px) {
-    .footer-body { grid-template-columns: 1.6fr 1fr 1fr; gap: 3rem; }
-}
-
-.footer-col { display: flex; flex-direction: column; gap: 1.1rem; }
-
-.footer-logo { display: flex; align-items: center; gap: 0.75rem; }
 
 .footer-logo-icon {
-    width: 40px; height: 40px; border-radius: 0.75rem;
-    background: linear-gradient(135deg, #2D6E76, #1a4d55);
-    border: 1px solid rgba(154,210,217,0.25);
-    display: flex; align-items: center; justify-content: center;
-    color: #9AD2D9; flex-shrink: 0;
+    color: #f59e0b;
+    /* Icono Dorado */
+    width: 36px;
+    filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.3));
 }
 
-.footer-logo-icon svg { width: 20px; height: 20px; }
-
-.footer-brand-name { font-size: 0.9rem; font-weight: 800; color: #fff; letter-spacing: 0.04em; margin: 0; line-height: 1.2; }
-.footer-brand-sub  { font-size: 0.68rem; color: rgba(154,210,217,0.55); margin: 0; font-weight: 500; }
-
-.footer-legal { display: flex; flex-direction: column; gap: 0.15rem; }
-.footer-ruc       { font-size: 0.78rem; color: rgba(255,255,255,0.35); margin: 0; }
-.footer-ruc-label { color: rgba(154,210,217,0.55); font-weight: 600; }
-.footer-desc      { font-size: 0.82rem; color: rgba(255,255,255,0.38); line-height: 1.6; margin: 0; max-width: 280px; }
-
-.footer-col-title {
-    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.10em;
-    text-transform: uppercase; color: rgba(154,210,217,0.70);
-    margin: 0; display: flex; align-items: center; gap: 0.5rem;
+.brand-name {
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-size: 1.2rem;
+    color: #ffffff;
+    /* Nombre blanco */
+    margin: 0;
 }
 
-.col-title-dot { width: 6px; height: 6px; border-radius: 50%; background: #2D6E76; flex-shrink: 0; }
-
-.footer-socials { display: flex; flex-direction: column; gap: 0.55rem; }
-
-.social-link {
-    display: flex; align-items: center; gap: 0.65rem;
-    color: rgba(255,255,255,0.45); text-decoration: none;
-    font-size: 0.83rem; font-weight: 500;
-    transition: color 0.2s ease, transform 0.2s ease; width: fit-content;
-}
-.social-link svg { width: 15px; height: 15px; flex-shrink: 0; }
-.social-link:hover { color: #9AD2D9; transform: translateX(4px); }
-
-.footer-pago-desc { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: rgba(154,210,217,0.55); }
-.footer-pago-desc svg { color: #2D6E76; }
-.footer-pagos { display: flex; flex-direction: column; gap: 0.55rem; }
-
-.pago-badge {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    padding: 0.4rem 0.85rem; border-radius: 0.6rem;
-    background: rgba(45,110,118,0.10); border: 1px solid rgba(154,210,217,0.14);
-    color: rgba(255,255,255,0.55); font-size: 0.8rem; font-weight: 600;
-    width: fit-content; transition: border-color 0.2s ease, color 0.2s ease;
-}
-.pago-badge:hover { border-color: rgba(154,210,217,0.30); color: rgba(255,255,255,0.80); }
-.pago-badge svg { color: #2D6E76; }
-
-.footer-divider {
-    max-width: 1100px; margin: 0 auto; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154,210,217,0.12), transparent);
+.brand-sub {
+    font-size: 0.75rem;
+    color: rgba(245, 158, 11, 0.6);
+    /* Subtítulo Dorado atenuado */
+    margin: 0;
 }
 
+/* Caja del RUC (Cristal Ahumado) */
+.legal-box {
+    background: rgba(24, 24, 27, 0.6);
+    /* Zinc 900 con transparencia */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    color: #d4d4d8;
+}
+
+.legal-box strong {
+    color: #f59e0b;
+    /* RUC Dorado */
+}
+
+.brand-desc {
+    font-size: 0.875rem;
+    color: #71717a;
+    /* Gris muted */
+    line-height: 1.6;
+}
+
+/* Títulos de columnas */
+.col-title {
+    color: #ffffff;
+    /* Títulos Blancos */
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 1.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    position: relative;
+    width: fit-content;
+}
+
+/* Subrayado dorado sutil */
+.col-title::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 30px;
+    height: 2px;
+    background-color: #f59e0b;
+}
+
+/* Links */
+.footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-links li {
+    margin-bottom: 0.9rem;
+}
+
+.footer-links a {
+    color: #a1a1aa;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-links a:hover {
+    color: #f59e0b;
+    /* Link Dorado */
+    transform: translateX(3px);
+}
+
+/* Redes Sociales */
+.social-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #e4e4e7;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: rgba(24, 24, 27, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    transition: all 0.3s ease;
+}
+
+/* El botón brilla con el color oficial (usando la variable del HTML) al pasar el mouse */
+.social-btn:hover {
+    background: var(--social-color, #f59e0b);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+}
+
+.social-arrow {
+    width: 16px;
+    height: 16px;
+    color: rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.social-btn:hover .social-arrow {
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+/* Pagos */
+.payment-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.pago-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8125rem;
+    color: #e4e4e7;
+    background: rgba(24, 24, 27, 0.6);
+    padding: 0.4rem 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    background: #10b981;
+    /* Toque Esmeralda (Confianza) */
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+}
+
+/* Bottom bar (Copyright) */
 .footer-bottom {
-    max-width: 1100px; margin: 0 auto;
-    padding: 1.25rem 1.5rem 1.5rem;
-    display: flex; flex-direction: column; gap: 0.75rem;
-    align-items: center; text-align: center;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    font-size: 0.8125rem;
+    color: #52525b;
+    /* Gris muted oscuro */
+    position: relative;
+    z-index: 10;
 }
 
-@media (min-width: 768px) {
-    .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
+.bottom-content {
+    max-width: 80rem;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
-.footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.25); margin: 0; line-height: 1.5; }
-.footer-links { display: flex; align-items: center; gap: 1.5rem; flex-shrink: 0; }
-.footer-link { font-size: 0.75rem; color: rgba(255,255,255,0.30); text-decoration: none; font-weight: 500; transition: color 0.2s ease; }
-.footer-link:hover { color: #9AD2D9; }
+.bottom-content strong {
+    color: #71717a;
+    font-weight: 600;
+}
+
+.bottom-links {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.bottom-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bottom-links a:hover {
+    color: #a1a1aa;
+}

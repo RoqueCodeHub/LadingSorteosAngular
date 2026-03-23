@@ -1,0 +1,260 @@
+<header class="dash-header mb-8">
+    <div class="header-left">
+        <p class="greeting-text">Control Financiero y Accesos</p>
+        <h1 class="user-name">Bóveda de Validaciones</h1>
+    </div>
+</header>
+
+<div class="stats-row mb-6">
+    <div class="luxury-card stat-mini">
+        <span class="stat-mini-label">Total Registros</span>
+        <span class="stat-mini-value text-white">{{ meta().total }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-amber-500/30 relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 w-12 h-12 bg-amber-500/10 rounded-full blur-xl"></div>
+        <span class="stat-mini-label" style="color: #f59e0b;">Pendientes</span>
+        <span class="stat-mini-value text-white">{{ pendientesCount() }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-emerald-500/30">
+        <span class="stat-mini-label" style="color: #10b981;">Validados</span>
+        <span class="stat-mini-value text-white">{{ validadosCount() }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-red-500/30">
+        <span class="stat-mini-label" style="color: #ef4444;">Rechazados</span>
+        <span class="stat-mini-value text-white">{{ rechazadosCount() }}</span>
+    </div>
+</div>
+
+<div class="luxury-card p-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+            <label class="text-[10px] text-amber-500 uppercase tracking-widest font-bold mb-2 block">Búsqueda
+                Global</label>
+            <input type="text" [(ngModel)]="filters().q" placeholder="DNI, Nombres, Correo..."
+                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-500 outline-none transition-colors">
+        </div>
+        <div>
+            <label class="text-[10px] text-amber-500 uppercase tracking-widest font-bold mb-2 block">Sorteo</label>
+            <select [(ngModel)]="filters().sorteo_id"
+                class="w-full bg-black border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-500 outline-none transition-colors appearance-none">
+                <option value="">Todos los sorteos</option>
+                @for (s of sorteosDisponibles(); track s.id) {
+                <option [value]="s.id">{{ s.title }}</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="text-[10px] text-amber-500 uppercase tracking-widest font-bold mb-2 block">Estado</label>
+            <select [(ngModel)]="filters().estado"
+                class="w-full bg-black border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-500 outline-none transition-colors appearance-none">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="validado">Validado</option>
+                <option value="rechazado">Rechazado</option>
+            </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+            <div>
+                <label class="text-[10px] text-amber-500 uppercase tracking-widest font-bold mb-2 block">Desde</label>
+                <input type="date" [(ngModel)]="filters().fechaInicio"
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-2 py-2.5 text-[13px] text-white focus:border-amber-500 outline-none transition-colors">
+            </div>
+            <div>
+                <label class="text-[10px] text-amber-500 uppercase tracking-widest font-bold mb-2 block">Hasta</label>
+                <input type="date" [(ngModel)]="filters().fechaFin"
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-2 py-2.5 text-[13px] text-white focus:border-amber-500 outline-none transition-colors">
+            </div>
+        </div>
+        <div class="flex items-end gap-2">
+            <button
+                class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2.5 rounded-xl transition-all w-full"
+                (click)="aplicarFiltros()">
+                Filtrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="luxury-card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-white/5 bg-white/5">
+                    <th class="p-4 text-xs font-bold text-amber-500 uppercase tracking-wider">Cliente</th>
+                    <th class="p-4 text-xs font-bold text-amber-500 uppercase tracking-wider">Detalles de Compra</th>
+                    <th class="p-4 text-xs font-bold text-amber-500 uppercase tracking-wider">Estado</th>
+                    <th class="p-4 text-xs font-bold text-amber-500 uppercase tracking-wider text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                @if (loading()) {
+                <tr>
+                    <td colspan="4"
+                        class="p-8 text-center text-amber-500 animate-pulse font-bold tracking-widest uppercase text-sm">
+                        Consultando bóveda de datos...
+                    </td>
+                </tr>
+                } @else if (data().length === 0) {
+                <tr>
+                    <td colspan="4" class="p-8 text-center text-zinc-500">No se encontraron registros.</td>
+                </tr>
+                } @else {
+                @for (p of data(); track p.id) {
+                <tr class="hover:bg-white/5 transition-colors group cursor-pointer" (click)="abrirDetalles(p)">
+                    <td class="p-4">
+                        <p class="font-bold text-white">{{ p.nombres }}</p>
+                        <p class="text-xs text-zinc-400">DNI: {{ p.documento }}</p>
+                        <p class="text-[10px] text-zinc-500 mt-1">{{ p.correo }}</p>
+                    </td>
+                    <td class="p-4">
+                        <p class="text-sm text-zinc-300 font-medium">{{ p.sorteo_title }}</p>
+                        <p class="text-xs text-amber-400 font-bold mt-1">{{ p.cantidad_tickets }} Tickets — S/ {{
+                            p.total | number:'1.2-2' }}</p>
+                        <p class="text-[10px] text-zinc-500 mt-1">Vía {{ p.metodo_pago }}</p>
+                    </td>
+                    <td class="p-4">
+                        <span
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"
+                            [ngClass]="{
+                                'bg-emerald-500/10 text-emerald-400 border-emerald-500/20': p.estado === 'validado',
+                                'bg-amber-500/10 text-amber-400 border-amber-500/20': p.estado === 'pendiente',
+                                'bg-red-500/10 text-red-400 border-red-500/20': p.estado === 'rechazado'
+                            }">
+                            <span class="w-1.5 h-1.5 rounded-full" [ngClass]="{
+                                    'bg-emerald-400': p.estado === 'validado',
+                                    'bg-amber-400': p.estado === 'pendiente',
+                                    'bg-red-400': p.estado === 'rechazado'
+                                }"></span>
+                            {{ p.estado | uppercase }}
+                        </span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button
+                            class="text-amber-500 hover:text-amber-400 p-2 bg-amber-500/10 rounded-lg transition-colors border border-amber-500/20"
+                            (click)="$event.stopPropagation(); verComprobante(p.comprobante)" title="Ver Comprobante">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (meta().last_page > 1) {
+    <div class="p-4 border-t border-white/5 flex items-center justify-between">
+        <p class="text-xs text-zinc-500">Mostrando {{ data().length }} de {{ meta().total }} registros</p>
+        <div class="flex gap-1">
+            <button class="page-btn" [disabled]="meta().current_page === 1"
+                (click)="cambiarPagina(meta().current_page - 1)">Anterior</button>
+            @for (page of getPagesArray(); track page) {
+            <button class="page-btn w-8" [class.active]="meta().current_page === page" (click)="cambiarPagina(page)">{{
+                page }}</button>
+            }
+            <button class="page-btn" [disabled]="meta().current_page === meta().last_page"
+                (click)="cambiarPagina(meta().current_page + 1)">Siguiente</button>
+        </div>
+    </div>
+    }
+</div>
+
+@if (selectedRow()) {
+<div class="modal-overlay cursor-pointer" (click)="cerrarDetalles()">
+    <div class="luxury-card max-w-lg w-full p-0 overflow-hidden cursor-default relative"
+        (click)="$event.stopPropagation()">
+        <div class="p-6 border-b border-white/5 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+            <h3 class="text-xl font-light text-white mb-1">Detalle de Operación</h3>
+            <p class="text-xs text-amber-500 font-bold tracking-widest uppercase">ID Transacción #{{ selectedRow()!.id
+                }}</p>
+            <button class="absolute top-6 right-6 text-zinc-500 hover:text-white transition-colors"
+                (click)="cerrarDetalles()">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                    </path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Cliente</p>
+                    <p class="text-sm text-white font-medium">{{ selectedRow()!.nombres }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Documento</p>
+                    <p class="text-sm text-white">{{ selectedRow()!.documento }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Contacto</p>
+                    <p class="text-sm text-white">{{ selectedRow()!.celular || 'N/A' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Fecha</p>
+                    <p class="text-sm text-white">{{ selectedRow()!.fecha | date:'medium' }}</p>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <p class="text-[10px] text-amber-500 uppercase tracking-wider font-bold mb-2">Resumen Financiero</p>
+                <div class="flex justify-between items-end">
+                    <div>
+                        <p class="text-xs text-zinc-400 mb-1">{{ selectedRow()!.cantidad_tickets }} Tickets Generados
+                        </p>
+                        <p class="text-xs text-zinc-500">Vía {{ selectedRow()!.metodo_pago }}</p>
+                    </div>
+                    <p class="text-2xl font-light text-white">S/ {{ selectedRow()!.total | number:'1.2-2' }}</p>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/5">
+                <p class="text-[10px] text-zinc-500 uppercase tracking-wider mb-3">Panel de Decisión</p>
+                <div class="flex gap-3">
+                    @let p = selectedRow()!;
+                    @if (p.estado !== 'validado') {
+                    <button
+                        class="flex-1 py-3 rounded-xl border border-emerald-500/20 bg-black/20 text-emerald-400 text-xs font-bold uppercase tracking-widest hover:bg-emerald-500/20 transition-all flex justify-center items-center gap-2 disabled:opacity-50"
+                        [disabled]="updatingId() === p.id" (click)="updateEstado(p.id, 'validado')">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg> Validar
+                    </button>
+                    }
+                    @if (p.estado !== 'rechazado') {
+                    <button
+                        class="flex-1 py-3 rounded-xl border border-red-500/20 bg-black/20 text-red-400 text-xs font-bold uppercase tracking-widest hover:bg-red-500/20 transition-all flex justify-center items-center gap-2 disabled:opacity-50"
+                        [disabled]="updatingId() === p.id" (click)="updateEstado(p.id, 'rechazado')">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg> Rechazar
+                    </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@if (comprobanteUrl()) {
+<div class="modal-overlay cursor-pointer" (click)="cerrarComprobante()">
+    <div class="relative max-w-2xl max-h-[90vh] w-full p-2" (click)="$event.stopPropagation()">
+        <button class="absolute -top-10 right-0 text-white hover:text-amber-500 transition-colors"
+            (click)="cerrarComprobante()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-8 h-8">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+        <img [src]="comprobanteUrl()" alt="Comprobante de Pago"
+            class="w-full h-auto max-h-[85vh] object-contain rounded-xl border border-white/10 shadow-2xl bg-black">
+    </div>
+</div>
+}

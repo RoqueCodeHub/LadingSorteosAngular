@@ -1,221 +1,231 @@
 /* ============================================
-   REDES SOCIALES
-   Primary:   #2D6E76
-   Secondary: #9AD2D9
-   Dark bg:   #06161a
+   REDES SOCIALES - "Luxury Money"
+   Primary:   #f59e0b (Gold / Amber)
+   Dark bg:   #09090b (Zinc 950)
    ============================================ */
 
+/* ── Sección ── */
 .rs-section {
-    background: #06161a;
+    background: #09090b;
     padding: 5.5rem 1.5rem 6rem;
     font-family: 'Inter', system-ui, sans-serif;
     position: relative;
+    overflow: hidden;
 }
 
+/* Glow radial de fondo */
 .rs-section::before {
     content: '';
     position: absolute;
-    top: 0; left: 8%; right: 8%;
+    inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.05) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+/* Separador superior sutil dorado */
+.rs-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.18), transparent);
+    background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.3), transparent);
 }
 
 /* ── Encabezado ── */
 .rs-header {
+    position: relative;
+    z-index: 10;
     max-width: 1100px;
     margin: 0 auto 3.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    align-items: center;
+    text-align: center;
 }
 
 .rs-tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.32rem 0.9rem;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.25);
     border-radius: 9999px;
-    background: rgba(45, 110, 118, 0.18);
-    border: 1px solid rgba(154, 210, 217, 0.28);
-    color: #9AD2D9;
-    font-size: 0.7rem;
+    color: #f59e0b;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    width: fit-content;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
 }
 
 .rs-title {
-    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-size: 2.25rem;
     font-weight: 800;
-    color: #fff;
-    letter-spacing: -0.02em;
-    margin: 0;
+    color: #ffffff;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.1;
 }
 
 .rs-title-accent {
-    color: #9AD2D9;
+    color: #f59e0b;
 }
 
 .rs-subtitle {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.45);
-    line-height: 1.6;
-    max-width: 460px;
-    margin: 0;
+    font-size: 1rem;
+    color: #a1a1aa;
+    max-width: 600px;
+    margin: 0 auto;
 }
 
-/* ── Grid ── */
+@media (min-width: 768px) {
+    .rs-title {
+        font-size: 3rem;
+    }
+}
+
+/* ── Grid de Tarjetas ── */
 .rs-grid {
-    max-width: 1100px;
+    position: relative;
+    z-index: 10;
+    max-width: 80rem;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
 }
 
-@media (min-width: 640px) {
-    .rs-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 1024px) {
-    .rs-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-/* ── Card ── */
+/* ── Tarjeta Individual (Glassmorphism) ── */
 .rs-card {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.25rem;
-    border-radius: 1.25rem;
-    border: 1px solid rgba(154, 210, 217, 0.09);
-    background: rgba(255, 255, 255, 0.025);
+    background: rgba(24, 24, 27, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
     text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(12px);
+    position: relative;
     overflow: hidden;
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    cursor: pointer;
 }
 
+/* Efecto Hover: La tarjeta se levanta y el borde brilla */
 .rs-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(154, 210, 217, 0.22);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    transform: translateY(-5px);
+    border-color: rgba(245, 158, 11, 0.3);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.1);
 }
 
-/* Fondo con degradado de la plataforma */
-.rs-card-glow {
+/* Glow interno basado en el color de la red social (usando variables inline del HTML) */
+.rs-card::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    opacity: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(180deg, var(--rs-color, rgba(255, 255, 255, 0.1)) 0%, transparent 40%);
+    opacity: 0.05;
     transition: opacity 0.3s ease;
     pointer-events: none;
 }
 
-.rs-card:hover .rs-card-glow {
-    opacity: 1;
+.rs-card:hover::before {
+    opacity: 0.15;
 }
 
-/* ── Ícono ── */
+/* ── Ícono superior ── */
 .rs-icon-wrap {
-    flex-shrink: 0;
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     border-radius: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     position: relative;
     z-index: 1;
 }
 
-.rs-icon {
-    width: 24px;
-    height: 24px;
-    color: #fff;
-}
-
-/* ── Contenido ── */
-.rs-content {
-    flex: 1;
-    min-width: 0;
-    position: relative;
-    z-index: 1;
-}
-
+/* ── Textos ── */
 .rs-platform-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
 }
 
 .rs-platform {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #ffffff;
     margin: 0;
 }
 
 .rs-seguidores {
     font-size: 0.75rem;
-    font-weight: 700;
-    color: #9AD2D9;
+    font-weight: 800;
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    padding: 2px 8px;
+    border-radius: 9999px;
     white-space: nowrap;
 }
 
 .rs-handle {
-    font-size: 0.75rem;
-    color: rgba(154, 210, 217, 0.55);
-    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    color: #a1a1aa;
+    margin: 0 0 0.5rem;
     font-weight: 500;
 }
 
 .rs-desc {
-    font-size: 0.78rem;
-    color: rgba(255, 255, 255, 0.38);
-    line-height: 1.45;
+    font-size: 0.875rem;
+    color: #d4d4d8;
+    line-height: 1.5;
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    flex-grow: 1;
 }
 
-/* ── Flecha ── */
-.rs-arrow {
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba(154, 210, 217, 0.06);
-    border: 1px solid rgba(154, 210, 217, 0.14);
+/* ── Botón Seguir ── */
+.rs-btn {
+    margin-top: 0.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    z-index: 1;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e4e4e7;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
 }
 
-.rs-arrow svg {
-    width: 14px;
-    height: 14px;
-    color: rgba(154, 210, 217, 0.60);
-    transition: color 0.25s ease;
+.rs-card:hover .rs-btn {
+    background: var(--rs-color, #f59e0b);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
-.rs-card:hover .rs-arrow {
-    background: rgba(154, 210, 217, 0.14);
-    border-color: rgba(154, 210, 217, 0.35);
+.rs-icon-small {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.3s ease;
 }
 
-.rs-card:hover .rs-arrow svg {
-    color: #9AD2D9;
+.rs-card:hover .rs-icon-small {
+    transform: translateX(3px);
 }

@@ -3,7 +3,6 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
-import { ToastService } from '../../../core/services/toast.service';
 
 interface SorteoApi {
     id: number;
@@ -13,7 +12,7 @@ interface SorteoApi {
     ticket_price: string;
     total_tickets: number;
     draw_date: string;
-    status: 'active' | 'pending' | 'finished' | 'cancelled';
+    status: 'active' | 'inactive' | 'pending' | 'finished' | 'cancelled';
     sold_tickets?: number;
 }
 
@@ -22,9 +21,10 @@ interface SorteoFila {
     nombre: string;
     fecha: string;
     precio: string;
+    precio_num: number; // Para el formulario al editar
     totalTickets: number;
     participantes: number;
-    estado: 'active' | 'pending' | 'finished' | 'cancelled';
+    estado: string;
 }
 
 @Component({
@@ -35,236 +35,208 @@ interface SorteoFila {
     styleUrl: './sorteos.css'
 })
 export class Sorteos implements OnInit {
-    private fb    = inject(FormBuilder);
-    private http  = inject(HttpClient);
-    private toast = inject(ToastService);
+    private fb = inject(FormBuilder);
+    private http = inject(HttpClient);
+    private apiUrl = environment.apiUrl;
 
-    readonly apiUrl = `${environment.apiUrl}/admin/raffles`;
+    // ── ESTADO GENERAL ───────────────────────────────────────────
+    sorteos = signal<SorteoFila[]>([]);
+    isLoading = signal<boolean>(false);
+    isSaving = signal<boolean>(false);
 
-    busqueda            = signal('');
-    isModalOpen         = signal(false);
-    isLoading           = signal(false);
-    isSaving            = signal(false);
-    isDeleting          = signal(false);
-    editandoId          = signal<number | null>(null);
-    confirmDeleteId     = signal<number | null>(null);
-    confirmDeleteNombre = signal('');
+    // ── MODALES ──────────────────────────────────────────────────
+    mostrarModal = signal<boolean>(false);
+    isEditMode = signal<boolean>(false);
+    currentId = signal<number | null>(null);
 
-    // Errores por campo (422)
-    fieldErrors = signal<Record<string, string[]>>({});
+    mostrarModalEliminar = signal<boolean>(false);
+    confirmDeleteId = signal<number | null>(null);
+    confirmDeleteNombre = signal<string>('');
 
-    // Imagen
-    selectedFile    = signal<File | null>(null);
-    currentImageUrl = signal('');
-    imagePreviewUrl = signal('');
+    // ── FORMULARIO ───────────────────────────────────────────────
+    sorteoForm: FormGroup;
+    selectedFile: File | null = null;
 
-    sorteoForm: FormGroup = this.fb.group({
-        title:        ['', [Validators.required, Validators.minLength(3)]],
-        description:  ['', [Validators.required]],
-        ticket_price: [0,  [Validators.required, Validators.min(0)]],
-        total_tickets:[1,  [Validators.required, Validators.min(1)]],
-        draw_date:    ['', [Validators.required]],
-        status:       ['pending', [Validators.required]]
-    });
-
-    sorteos:    SorteoFila[] = [];
-    sorteosRaw: SorteoApi[]  = [];
-
-    ngOnInit(): void {
-        this.cargarSorteos();
+    constructor() {
+        this.sorteoForm = this.fb.group({
+            nombre: ['', Validators.required],
+            descripcion: ['Sorteo Exclusivo'], // Campo extra para Laravel
+            fecha: ['', Validators.required],
+            precio: ['', [Validators.required, Validators.min(0)]],
+            totalTickets: ['', [Validators.required, Validators.min(1)]]
+        });
     }
 
-    cargarSorteos(): void {
-        this.isLoading.set(true);
+    ngOnInit(): void {
+        this.cargarDatos();
+    }
 
-        this.http.get<{ data: SorteoApi[] }>(this.apiUrl).subscribe({
+    // ── ESTADÍSTICAS ─────────────────────────────────────────────
+    get totalActivos(): number {
+        return this.sorteos().filter(s => s.estado === 'active').length;
+    }
+
+    get totalRecaudadoEstimado(): number {
+        return this.sorteos().reduce((acc, curr) => {
+            const precio = curr.precio_num || 0;
+            return acc + (curr.participantes * precio);
+        }, 0);
+    }
+
+    // ── CRUD CON LARAVEL ─────────────────────────────────────────
+
+    cargarDatos(): void {
+        this.isLoading.set(true);
+        this.http.get<{ data: SorteoApi[] }>(`${this.apiUrl}/admin/raffles`).subscribe({
             next: (res) => {
-                this.sorteosRaw = (res.data ?? res as unknown as SorteoApi[]);
-                this.sorteos    = this.sorteosRaw.map(s => this.mapear(s));
+                const filas = res.data.map(s => this.mapear(s));
+                this.sorteos.set(filas);
                 this.isLoading.set(false);
             },
             error: (err) => {
-                this.toast.httpError(err);
+                console.error(err);
+                alert('Error al cargar las campañas');
                 this.isLoading.set(false);
             }
         });
     }
 
-    get sorteosFiltrados(): SorteoFila[] {
-        const q = this.busqueda().toLowerCase();
-        if (!q) return this.sorteos;
-        return this.sorteos.filter(s =>
-            s.nombre.toLowerCase().includes(q) ||
-            s.estado.toLowerCase().includes(q) ||
-            s.precio.toLowerCase().includes(q)
-        );
-    }
-
-    get totalActivos():     number { return this.sorteos.filter(s => s.estado === 'active').length; }
-    get totalPendientes():  number { return this.sorteos.filter(s => s.estado === 'pending').length; }
-    get totalFinalizados(): number { return this.sorteos.filter(s => s.estado === 'finished').length; }
-    get totalParticipantes(): number {
-        return this.sorteos.reduce((acc, s) => acc + s.participantes, 0);
-    }
-
-    onBuscar(event: Event): void {
-        this.busqueda.set((event.target as HTMLInputElement).value);
-    }
-
-    /** Devuelve el primer error del backend para un campo dado */
-    fe(campo: string): string {
-        return this.fieldErrors()[campo]?.[0] ?? '';
-    }
-
-    // ── Imagen ───────────────────────────────────────────────────
-    onFileChange(event: Event): void {
-        const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-        this.selectedFile.set(file);
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = () => this.imagePreviewUrl.set(reader.result as string);
-            reader.readAsDataURL(file);
-        } else {
-            this.imagePreviewUrl.set('');
-        }
-    }
-
-    // ── Crear ────────────────────────────────────────────────────
-    abrirModal(): void {
-        this.editandoId.set(null);
-        this.fieldErrors.set({});
-        this.sorteoForm.reset({ status: 'pending', ticket_price: 0, total_tickets: 1 });
-        this.selectedFile.set(null);
-        this.currentImageUrl.set('');
-        this.imagePreviewUrl.set('');
-        this.isModalOpen.set(true);
-    }
-
-    // ── Editar ───────────────────────────────────────────────────
-    abrirModalEditar(id: number): void {
-        const raw = this.sorteosRaw.find(s => s.id === id);
-        if (!raw) return;
-
-        this.editandoId.set(id);
-        this.fieldErrors.set({});
-        this.selectedFile.set(null);
-        this.imagePreviewUrl.set('');
-        this.currentImageUrl.set(raw.image_url ?? '');
-
-        this.sorteoForm.setValue({
-            title:        raw.title,
-            description:  raw.description,
-            ticket_price: parseFloat(raw.ticket_price),
-            total_tickets:raw.total_tickets,
-            draw_date:    this.formatDateForInput(raw.draw_date),
-            status:       raw.status,
-        });
-        this.isModalOpen.set(true);
-    }
-
-    cerrarModal(): void {
-        this.isModalOpen.set(false);
-        this.editandoId.set(null);
-        this.fieldErrors.set({});
-    }
-
-    guardarSorteo(): void {
+    saveSorteo(): void {
         if (this.sorteoForm.invalid) {
             this.sorteoForm.markAllAsTouched();
             return;
         }
 
-        const id = this.editandoId();
+        this.isSaving.set(true);
+        const formValues = this.sorteoForm.value;
 
-        if (!id && !this.selectedFile()) {
-            this.toast.warning('Debes seleccionar una imagen para el sorteo.');
-            return;
+        // Empaquetar como Laravel lo espera (FormData para soportar imágenes)
+        const formData = new FormData();
+        formData.append('title', formValues.nombre);
+        formData.append('description', formValues.descripcion);
+        formData.append('draw_date', formValues.fecha);
+        formData.append('ticket_price', formValues.precio.toString());
+        formData.append('total_tickets', formValues.totalTickets.toString());
+
+        if (this.selectedFile) {
+            formData.append('image', this.selectedFile);
         }
 
-        this.isSaving.set(true);
-        this.fieldErrors.set({});
+        const editId = this.currentId();
 
-        const v  = this.sorteoForm.value;
-        const fd = new FormData();
-        fd.append('title',         v.title);
-        fd.append('description',   v.description);
-        fd.append('ticket_price',  String(v.ticket_price));
-        fd.append('total_tickets', String(v.total_tickets));
-        fd.append('draw_date',     v.draw_date);
-        fd.append('status',        v.status);
-        if (this.selectedFile()) fd.append('image', this.selectedFile()!);
-
-        const req$ = id
-            ? (fd.append('_method', 'PUT'), this.http.post<SorteoApi>(`${this.apiUrl}/${id}`, fd))
-            : this.http.post<SorteoApi>(this.apiUrl, fd);
-
-        req$.subscribe({
-            next: () => {
-                this.toast.success(id ? 'Sorteo actualizado correctamente.' : 'Sorteo creado correctamente.');
-                this.isSaving.set(false);
-                this.cerrarModal();
-                this.cargarSorteos();
-            },
-            error: (err) => {
-                if (err.status === 422 && err.error?.errors) {
-                    // Mostrar errores por campo dentro del modal
-                    this.fieldErrors.set(err.error.errors);
-                } else {
-                    this.toast.httpError(err);
+        if (this.isEditMode() && editId !== null) {
+            // Laravel usa _method=PUT cuando enviamos un FormData en edición
+            formData.append('_method', 'PUT');
+            this.http.post(`${this.apiUrl}/admin/raffles/${editId}`, formData).subscribe({
+                next: () => {
+                    alert('Campaña actualizada con éxito');
+                    this.cerrarModal();
+                    this.cargarDatos();
+                },
+                error: (err) => {
+                    alert('Error al actualizar: ' + (err.error?.message || 'Revisa los datos'));
+                    this.isSaving.set(false);
                 }
-                this.isSaving.set(false);
-            }
+            });
+        } else {
+            // Modo Crear
+            this.http.post(`${this.apiUrl}/admin/raffles`, formData).subscribe({
+                next: () => {
+                    alert('Campaña VIP creada con éxito');
+                    this.cerrarModal();
+                    this.cargarDatos();
+                },
+                error: (err) => {
+                    alert('Error al crear: ' + (err.error?.message || 'Revisa los datos'));
+                    this.isSaving.set(false);
+                }
+            });
+        }
+    }
+
+    toggleEstado(id: number): void {
+        this.http.patch(`${this.apiUrl}/admin/raffles/${id}/toggle`, {}).subscribe({
+            next: () => this.cargarDatos(),
+            error: () => alert('Error al cambiar el estado de la campaña')
         });
     }
 
-    // ── Eliminar ─────────────────────────────────────────────────
-    abrirConfirmDelete(id: number): void {
-        const s = this.sorteos.find(x => x.id === id);
-        this.confirmDeleteId.set(id);
-        this.confirmDeleteNombre.set(s?.nombre ?? '');
+    confirmarEliminacion(): void {
+        const id = this.confirmDeleteId();
+        if (id !== null) {
+            this.http.delete(`${this.apiUrl}/admin/raffles/${id}`).subscribe({
+                next: () => {
+                    alert('La campaña ha sido eliminada permanentemente');
+                    this.cerrarModalEliminar();
+                    this.cargarDatos();
+                },
+                error: () => alert('No se pudo eliminar la campaña')
+            });
+        }
     }
 
-    cancelarEliminar(): void {
+    // ── MANEJO DE ARCHIVOS Y MODALES ──────────────────────────────
+
+    onFileSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        if (input.files && input.files.length > 0) {
+            this.selectedFile = input.files[0];
+        }
+    }
+
+    abrirModal(): void {
+        this.isEditMode.set(false);
+        this.currentId.set(null);
+        this.selectedFile = null;
+        this.sorteoForm.reset({
+            descripcion: 'Sorteo Exclusivo'
+        });
+        this.mostrarModal.set(true);
+    }
+
+    editarSorteo(s: SorteoFila): void {
+        this.isEditMode.set(true);
+        this.currentId.set(s.id);
+        this.selectedFile = null;
+
+        // Cargar datos en el formulario
+        this.sorteoForm.patchValue({
+            nombre: s.nombre,
+            descripcion: 'Sorteo Exclusivo',
+            fecha: s.fecha.substring(0, 16), // Formato datetime-local YYYY-MM-DDThh:mm
+            precio: s.precio_num,
+            totalTickets: s.totalTickets
+        });
+        this.mostrarModal.set(true);
+    }
+
+    cerrarModal(): void {
+        this.mostrarModal.set(false);
+        this.isSaving.set(false);
+    }
+
+    prepararEliminar(s: SorteoFila): void {
+        this.confirmDeleteId.set(s.id);
+        this.confirmDeleteNombre.set(s.nombre);
+        this.mostrarModalEliminar.set(true);
+    }
+
+    cerrarModalEliminar(): void {
+        this.mostrarModalEliminar.set(false);
         this.confirmDeleteId.set(null);
     }
 
-    confirmarEliminar(): void {
-        const id = this.confirmDeleteId();
-        if (!id) return;
-
-        this.isDeleting.set(true);
-
-        this.http.delete(`${this.apiUrl}/${id}`).subscribe({
-            next: () => {
-                const nombre = this.confirmDeleteNombre();
-                this.sorteosRaw = this.sorteosRaw.filter(s => s.id !== id);
-                this.sorteos    = this.sorteos.filter(s => s.id !== id);
-                this.isDeleting.set(false);
-                this.confirmDeleteId.set(null);
-                this.toast.success(`Sorteo "${nombre}" eliminado.`);
-            },
-            error: (err) => {
-                this.toast.httpError(err);
-                this.isDeleting.set(false);
-                this.confirmDeleteId.set(null);
-            }
-        });
-    }
-
-    // ── Helpers ──────────────────────────────────────────────────
+    // ── UTILIDADES ───────────────────────────────────────────────
     private mapear(s: SorteoApi): SorteoFila {
         return {
-            id:           s.id,
-            nombre:       s.title,
-            fecha:        s.draw_date,
-            precio:       `$${parseFloat(s.ticket_price).toLocaleString('es-CO')}`,
+            id: s.id,
+            nombre: s.title,
+            fecha: s.draw_date,
+            precio: `S/ ${parseFloat(s.ticket_price).toLocaleString('es-PE', { minimumFractionDigits: 2 })}`,
+            precio_num: parseFloat(s.ticket_price),
             totalTickets: s.total_tickets,
             participantes: s.sold_tickets ?? 0,
-            estado:       s.status
+            estado: s.status,
         };
-    }
-
-    private formatDateForInput(dateStr: string): string {
-        return dateStr.replace(' ', 'T').slice(0, 16);
     }
 }

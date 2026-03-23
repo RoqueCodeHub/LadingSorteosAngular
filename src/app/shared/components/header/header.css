@@ -1,15 +1,18 @@
 /* ============================================
-   HEADER – Glass dark overlay style
+   HEADER – "Luxury Money" Glass Style
    ============================================ */
 
 .header-glass {
-    background: rgba(6, 22, 26, 0.55);
+    /* Fondo Carbón/Zinc casi negro con transparencia */
+    background: rgba(9, 9, 11, 0.85);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(154, 210, 217, 0.10);
+    /* Borde inferior súper sutil en verde esmeralda (El toque de dinero) */
+    border-bottom: 1px solid rgba(16, 185, 129, 0.25);
     transition: background 0.3s ease;
 }
 
 .header-glass:hover {
-    background: rgba(6, 22, 26, 0.70);
+    /* Se oscurece al pasar el mouse para mayor legibilidad */
+    background: rgba(9, 9, 11, 0.98);
 }

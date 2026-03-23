@@ -1,151 +1,141 @@
-<!-- Page Header -->
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Usuarios</h1>
-        <p class="page-subtitle">Gestión de cuentas y permisos del sistema</p>
+<header class="dash-header mb-8">
+    <div class="header-left">
+        <p class="greeting-text">Administración de Accesos</p>
+        <h1 class="user-name">Bóveda de Usuarios</h1>
     </div>
-    <button class="btn-primary">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
-        Nuevo Usuario
-    </button>
+    <div class="header-right">
+        <button class="luxury-btn-gold px-6 py-3 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Usuario
+        </button>
+    </div>
+</header>
+
+<div class="stats-row mb-6">
+    <div class="luxury-card stat-mini">
+        <span class="stat-mini-label">Total Cuentas</span>
+        <span class="stat-mini-value text-white">{{ meta().total }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-emerald-500/30">
+        <span class="stat-mini-label" style="color: #10b981;">Activos</span>
+        <span class="stat-mini-value">{{ activosCount() }}</span>
+    </div>
+    <div class="luxury-card stat-mini border-red-500/30">
+        <span class="stat-mini-label" style="color: #ef4444;">Inactivos</span>
+        <span class="stat-mini-value">{{ inactivosCount() }}</span>
+    </div>
 </div>
 
-<!-- Stats -->
-<div class="stats-row">
-    <div class="stat-chip">
-        <span class="stat-chip-label">Total</span>
-        <span class="stat-chip-value">{{ meta().total }}</span>
-    </div>
-    <div class="stat-chip stat-chip--success">
-        <span class="stat-chip-label">Activos</span>
-        <span class="stat-chip-value">{{ activosCount() }}</span>
-    </div>
-    <div class="stat-chip stat-chip--danger">
-        <span class="stat-chip-label">Inactivos</span>
-        <span class="stat-chip-value">{{ inactivosCount() }}</span>
+<div class="luxury-card mb-6 p-4">
+    <div class="flex gap-4 flex-wrap md:flex-nowrap">
+        <div class="relative flex-grow">
+            <input type="text" class="luxury-input pl-12" placeholder="Buscar por nombre o correo..."
+                [ngModel]="filtroQ" (ngModelChange)="onBuscar($event)">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        </div>
+        <select class="luxury-input w-auto cursor-pointer" [(ngModel)]="perPage" (change)="onPerPageChange()">
+            <option [value]="10">10 por pág.</option>
+            <option [value]="25">25 por pág.</option>
+            <option [value]="50">50 por pág.</option>
+        </select>
     </div>
 </div>
 
-<!-- Filtros -->
-<div class="filters-bar">
-    <div class="search-wrap">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input type="text" placeholder="Buscar por nombre, email o rol..."
-            [value]="filtroQ" (input)="onBuscar($any($event.target).value)" />
-    </div>
-
-    <select class="filter-select" [(ngModel)]="perPage" (change)="onPerPageChange()" name="perPage">
-        <option [ngValue]="10">10 por página</option>
-        <option [ngValue]="25">25 por página</option>
-    </select>
-</div>
-
-<!-- Table -->
-<div class="table-card">
-
+<div class="luxury-card overflow-hidden">
     @if (isLoading()) {
-    <div class="loading-state">
-        <div class="loading-spinner"></div>
-        <span>Cargando usuarios...</span>
+    <div class="py-12 text-center text-amber-500 text-sm font-bold tracking-widest uppercase animate-pulse">
+        Sincronizando registros...
     </div>
     } @else {
-
-    <div class="table-wrapper">
-        <table class="data-table">
-            <thead>
+    <div class="overflow-x-auto">
+        <table class="luxury-table w-full">
+            <thead class="border-b border-amber-500/10">
                 <tr>
-                    <th>#</th>
+                    <th class="w-16">ID</th>
                     <th>Usuario</th>
-                    <th>Email</th>
-                    <th>Rol</th>
+                    <th>Rol / Permisos</th>
+                    <th>Registro</th>
                     <th>Estado</th>
-                    <th>Registrado</th>
-                    <th>Acciones</th>
+                    <th class="text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @for (u of usuarios(); track u.id) {
-                <tr>
-                    <td class="td-id">{{ u.id }}</td>
-                    <td>
-                        <div class="user-cell">
-                            <div class="user-cell-avatar">{{ u.nombre.charAt(0).toUpperCase() }}</div>
-                            <span>{{ u.nombre }}</span>
+                <tr class="group hover:bg-white/5 transition-colors border-b border-white/5 last:border-0">
+                    <td class="text-zinc-500 font-bold">#{{ u.id }}</td>
+                    <td class="flex items-center gap-4 py-4">
+                        <div class="luxury-avatar-small"
+                            [ngClass]="{'avatar-gold': u.rol === 'admin', 'avatar-silver': u.rol !== 'admin'}">
+                            {{ u.nombre.charAt(0).toUpperCase() }}
+                        </div>
+                        <div>
+                            <p class="font-bold text-white group-hover:text-amber-500 transition-colors">{{ u.nombre }}
+                            </p>
+                            <p class="text-[10px] text-zinc-500">{{ u.email }}</p>
                         </div>
                     </td>
-                    <td class="td-email">{{ u.email }}</td>
                     <td>
-                        <span class="badge"
-                            [class.badge--admin]="u.rol === 'Admin' || u.rol === 'super_admin'"
-                            [class.badge--operador]="u.rol === 'Operador' || u.rol === 'admin'"
-                            [class.badge--visor]="u.rol === 'Visor' || u.rol === 'user'">
-                            {{ u.rol }}
+                        <span class="tier-badge" [ngClass]="'tier-' + u.rol">
+                            {{ u.rol | uppercase }}
                         </span>
                     </td>
+                    <td class="text-xs text-zinc-400">
+                        {{ u.created_at | date:'dd MMM yyyy' }}
+                    </td>
                     <td>
-                        <span class="badge" [class.badge--activo]="u.activo" [class.badge--inactivo]="!u.activo">
-                            {{ u.activo ? '● Activo' : '○ Inactivo' }}
+                        <span class="status-dot-badge" [ngClass]="u.activo ? 'activo' : 'inactivo'">
+                            <span class="dot"></span>
+                            {{ u.activo ? 'Activo' : 'Inactivo' }}
                         </span>
                     </td>
-                    <td class="td-date">{{ u.created_at.slice(0, 10) }}</td>
-                    <td>
-                        <div class="actions">
-                            <button class="action-btn action-btn--edit" title="Editar">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                            </button>
-                            <button class="action-btn action-btn--delete" title="Eliminar">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                        </div>
+                    <td class="text-right">
+                        <button class="luxury-action-btn edit inline-flex" title="Editar Usuario">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                        </button>
                     </td>
                 </tr>
-                }
-                @empty {
+                } @empty {
                 <tr>
-                    <td colspan="7" class="td-empty">No se encontraron usuarios</td>
+                    <td colspan="6" class="py-12 text-center text-zinc-500 text-sm uppercase tracking-widest">
+                        No se encontraron usuarios en la bóveda
+                    </td>
                 </tr>
                 }
             </tbody>
         </table>
     </div>
 
-    <!-- Paginación -->
     @if (meta().last_page > 1) {
-    <div class="pagination">
-        <button class="page-btn" [disabled]="meta().current_page === 1"
-            (click)="load(meta().current_page - 1)">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
-        </button>
-        @for (page of pages; track page) {
-        <button class="page-btn" [class.page-btn--active]="page === meta().current_page"
-            (click)="load(page)">{{ page }}</button>
-        }
-        <button class="page-btn" [disabled]="meta().current_page === meta().last_page"
-            (click)="load(meta().current_page + 1)">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-        </button>
-        <span class="page-info">
-            Página {{ meta().current_page }} de {{ meta().last_page }}
-            &nbsp;·&nbsp; {{ meta().total }} registros
-        </span>
+    <div class="flex items-center justify-between p-4 border-t border-white/5 bg-black/20">
+        <p class="text-xs text-zinc-500">Mostrando página {{ meta().current_page }} de {{ meta().last_page }}</p>
+        <div class="flex gap-2">
+            <button class="page-btn" [disabled]="meta().current_page === 1" (click)="load(meta().current_page - 1)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            @for (page of pages; track page) {
+            <button class="page-btn" [class.active]="page === meta().current_page" (click)="load(page)">
+                {{ page }}
+            </button>
+            }
+            <button class="page-btn" [disabled]="meta().current_page === meta().last_page"
+                (click)="load(meta().current_page + 1)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
     </div>
     }
-
-    }<!-- /else loading -->
-
+    }
 </div>

@@ -1,13 +1,13 @@
 /* ============================================
-   CONSULTA TICKET COMPONENT
-   Primary:   #2D6E76
-   Secondary: #9AD2D9
-   Dark bg:   #06161a
+   CONSULTA TICKET - "Luxury Money"
+   Primary:   #f59e0b (Gold / Amber)
+   Dark bg:   #09090b (Zinc 950)
+   Accents:   #10b981 (Emerald)
    ============================================ */
 
 /* ── Sección ── */
 .ct-section {
-    background: #06161a;
+    background: #09090b;
     padding: 5.5rem 1.5rem 6rem;
     font-family: 'Inter', system-ui, sans-serif;
     position: relative;
@@ -15,486 +15,407 @@
     text-align: center;
 }
 
-/* Glow central de fondo */
+/* Glow central de fondo VIP */
 .ct-section::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(45, 110, 118, 0.14) 0%, transparent 70%);
+    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
     pointer-events: none;
 }
 
-/* Separador superior */
+/* Separador superior sutil dorado */
 .ct-section::after {
     content: '';
     position: absolute;
-    top: 0; left: 10%; right: 10%;
+    top: 0;
+    left: 10%;
+    right: 10%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(154, 210, 217, 0.18), transparent);
+    background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.3), transparent);
 }
 
 /* ── Encabezado ── */
 .ct-header {
     position: relative;
+    z-index: 10;
+    margin-bottom: 2.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.25rem;
-    margin-bottom: 2.75rem;
 }
 
-/* Badge */
 .ct-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 1rem;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
     border-radius: 9999px;
-    background: rgba(45, 110, 118, 0.18);
-    border: 1px solid rgba(154, 210, 217, 0.28);
-    color: #9AD2D9;
-    font-size: 0.7rem;
+    color: #10b981;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
 }
 
-/* Título */
 .ct-title {
-    font-size: clamp(3rem, 8vw, 6rem);
-    font-weight: 900;
-    color: #fff;
-    line-height: 1.0;
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
     margin: 0;
-    text-transform: uppercase;
 }
 
 .ct-title-accent {
-    font-style: italic;
-    color: #9AD2D9;
-    text-shadow: 0 0 60px rgba(154, 210, 217, 0.40);
+    color: #f59e0b;
+    /* Letras doradas */
+}
+
+@media (min-width: 768px) {
+    .ct-title {
+        font-size: 2.75rem;
+    }
 }
 
 /* ── Tarjeta de búsqueda ── */
-.ct-card {
+.ct-search-card {
     position: relative;
-    max-width: 640px;
+    z-index: 10;
+    max-width: 500px;
     margin: 0 auto;
-    padding: 2rem;
+    background: rgba(24, 24, 27, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 1.5rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(154, 210, 217, 0.12);
+    padding: 2.5rem 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(12px);
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
 }
 
-/* Input wrapper */
+.ct-form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.ct-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #d4d4d8;
+}
+
 .ct-input-wrap {
     position: relative;
-    display: flex;
-    align-items: center;
 }
 
 .ct-input-icon {
     position: absolute;
-    left: 1.1rem;
-    width: 1.1rem;
-    height: 1.1rem;
-    color: rgba(154, 210, 217, 0.45);
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #71717a;
     pointer-events: none;
-    flex-shrink: 0;
+    transition: color 0.3s ease;
 }
 
 .ct-input {
     width: 100%;
-    padding: 1.05rem 1.25rem 1.05rem 3rem;
+    background: rgba(9, 9, 11, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 1rem;
+    padding: 0.875rem 1rem 0.875rem 2.75rem;
     border-radius: 1rem;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(154, 210, 217, 0.12);
-    color: #fff;
-    font-size: 0.975rem;
-    font-family: inherit;
     outline: none;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
 }
 
 .ct-input::placeholder {
-    color: rgba(255, 255, 255, 0.28);
+    color: #52525b;
 }
 
 .ct-input:focus {
-    border-color: rgba(154, 210, 217, 0.40);
-    box-shadow: 0 0 0 3px rgba(45, 110, 118, 0.18);
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
 }
 
-/* Botón */
+.ct-input:focus+.ct-input-icon {
+    color: #f59e0b;
+}
+
 .ct-btn {
-    display: flex;
+    width: 100%;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    width: 100%;
-    padding: 1.05rem 1.5rem;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #09090b;
+    font-weight: 800;
+    font-size: 1rem;
     border-radius: 1rem;
-    background: linear-gradient(135deg, #2D6E76 0%, #1a4d55 100%);
-    border: 1px solid rgba(154, 210, 217, 0.22);
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    border: none;
     cursor: pointer;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 20px rgba(45, 110, 118, 0.40);
-    font-family: inherit;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
 }
 
 .ct-btn:hover:not(:disabled) {
-    background: linear-gradient(135deg, #3a8a94 0%, #2D6E76 100%);
-    box-shadow: 0 6px 28px rgba(45, 110, 118, 0.58);
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
     transform: translateY(-2px);
 }
 
-.ct-btn:active:not(:disabled) {
-    transform: translateY(0);
-}
-
 .ct-btn:disabled {
-    opacity: 0.65;
+    opacity: 0.7;
     cursor: not-allowed;
+    background: #3f3f46;
+    color: #a1a1aa;
+    box-shadow: none;
 }
 
-/* Spinner */
 .ct-spinner {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    border-top-color: #fff;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid rgba(9, 9, 11, 0.3);
+    border-top-color: #09090b;
     border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-    display: inline-block;
-    flex-shrink: 0;
+    animation: ct-spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-    to { transform: rotate(360deg); }
+@keyframes ct-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-/* Error */
 .ct-error {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
     border-radius: 0.75rem;
-    background: rgba(180, 50, 50, 0.14);
-    border: 1px solid rgba(220, 80, 80, 0.28);
-    color: #ffb3b3;
-    font-size: 0.85rem;
-    text-align: left;
+    color: #ef4444;
+    font-size: 0.875rem;
+    font-weight: 500;
 }
 
-/* Sin resultados inline */
-.ct-empty-inline {
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.38);
-    text-align: center;
-    padding: 0.5rem 0;
-}
-
-/* ── Modal ── */
-.ct-modal-backdrop {
+/* ── Modal de Resultados VIP ── */
+.ct-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(6px);
-    z-index: 1000;
+    z-index: 999;
+    background: rgba(9, 9, 11, 0.85);
+    backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
-    animation: ct-fade-in 0.2s ease;
+    padding: 1.5rem;
+    animation: fadeIn 0.3s ease;
 }
 
-@keyframes ct-fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .ct-modal {
-    width: 100%;
-    max-width: 560px;
-    max-height: 85vh;
+    background: rgba(24, 24, 27, 0.95);
+    border: 1px solid rgba(245, 158, 11, 0.3);
     border-radius: 1.5rem;
-    background: #0d2226;
-    border: 1px solid rgba(154, 210, 217, 0.18);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
     display: flex;
     flex-direction: column;
-    animation: ct-slide-up 0.25s ease;
-    overflow: hidden;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(245, 158, 11, 0.1);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes ct-slide-up {
-    from { transform: translateY(24px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .ct-modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid rgba(154, 210, 217, 0.10);
-    flex-shrink: 0;
-}
-
-.ct-modal-title-wrap {
-    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    color: #9AD2D9;
 }
 
 .ct-modal-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #fff;
-}
-
-.ct-modal-count {
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.2rem 0.6rem;
-    border-radius: 9999px;
-    background: rgba(45, 110, 118, 0.25);
-    border: 1px solid rgba(154, 210, 217, 0.25);
-    color: #9AD2D9;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
 }
 
 .ct-modal-close {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.5rem;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.55);
-    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    color: #a1a1aa;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+    transition: all 0.2s;
 }
 
 .ct-modal-close:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
 }
 
 .ct-modal-body {
+    padding: 1.5rem;
     overflow-y: auto;
-    padding: 1.25rem 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
 }
 
-.ticket-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+.ct-modal-body::-webkit-scrollbar {
+    width: 6px;
 }
 
-/* ── Resultados (legacy, unused) ── */
-.ct-results {
-    max-width: 900px;
-    margin: 2.5rem auto 0;
-    position: relative;
+.ct-modal-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
 }
 
-.ct-results-count {
-    font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.40);
-    margin-bottom: 1.25rem;
-    text-align: center;
+.ct-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(245, 158, 11, 0.5);
+    border-radius: 10px;
 }
 
-.ct-results-count strong {
-    color: #9AD2D9;
-    font-weight: 700;
-}
-
-/* Grid de tickets */
-.ct-tickets-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-}
-
-@media (min-width: 560px) {
-    .ct-tickets-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 900px) {
-    .ct-tickets-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-/* Ticket card */
-.ct-ticket-card {
+/* Tarjeta de Ticket (Dentro del modal) */
+.ticket-item {
+    background: #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 1rem;
     padding: 1.25rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(154, 210, 217, 0.10);
+}
+
+.ticket-header {
     display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    text-align: left;
-    transition: border-color 0.25s ease, transform 0.25s ease;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
 }
 
-.ct-ticket-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(154, 210, 217, 0.25);
-}
-
-/* Variantes por estado */
-.ticket--ganador {
-    border-color: rgba(154, 210, 217, 0.35) !important;
-    background: rgba(45, 110, 118, 0.10) !important;
-    box-shadow: 0 0 24px rgba(45, 110, 118, 0.20);
-}
-
-.ticket--rechazado {
-    border-color: rgba(220, 80, 80, 0.22) !important;
-}
-
-/* Badge de estado */
-.ticket-estado {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 9999px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    width: fit-content;
-}
-
-.estado--aprobado {
-    background: rgba(45, 110, 118, 0.25);
-    border: 1px solid rgba(154, 210, 217, 0.35);
-    color: #9AD2D9;
-}
-
-.estado--ganador {
-    background: rgba(45, 110, 118, 0.35);
-    border: 1px solid rgba(154, 210, 217, 0.55);
-    color: #c5e8ec;
-}
-
-.estado--pendiente {
-    background: rgba(100, 100, 30, 0.25);
-    border: 1px solid rgba(220, 200, 80, 0.30);
-    color: #e8d87a;
-}
-
-.estado--rechazado {
-    background: rgba(120, 30, 30, 0.25);
-    border: 1px solid rgba(220, 80, 80, 0.30);
-    color: #ffb3b3;
-}
-
-/* Código */
-.ticket-codigo {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #fff;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Sorteo */
 .ticket-sorteo {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.50);
-    line-height: 1.4;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
 }
 
-/* Fecha */
 .ticket-fecha {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.72rem;
-    color: rgba(154, 210, 217, 0.55);
-    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #71717a;
 }
 
-/* Chips de números de ticket */
+/* Badges de Estado */
+.t-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.t-badge.aprobado {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.t-badge.pendiente {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.t-badge.rechazado {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Números de Ticket */
 .ticket-codigos-wrap {
-    margin-top: 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgba(154, 210, 217, 0.10);
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
 }
 
 .ticket-codigos-label {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #a1a1aa;
     text-transform: uppercase;
-    color: rgba(154, 210, 217, 0.50);
+    margin-bottom: 0.5rem;
+    display: block;
 }
 
 .ticket-codigos {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.5rem;
 }
 
-.ticket-chip {
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.4rem;
-    background: rgba(45, 110, 118, 0.18);
-    border: 1px solid rgba(154, 210, 217, 0.25);
-    color: #9AD2D9;
-    font-size: 0.75rem;
+.codigo-chip {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #f59e0b;
+    font-family: 'Courier New', Courier, monospace;
     font-weight: 700;
-    font-family: 'Courier New', monospace;
-    letter-spacing: 0.04em;
-}
-
-/* Sin resultados */
-.ct-empty {
-    max-width: 340px;
-    margin: 2.5rem auto 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    color: rgba(255, 255, 255, 0.28);
-}
-
-.ct-empty svg {
-    color: rgba(154, 210, 217, 0.25);
-}
-
-.ct-empty p {
     font-size: 0.9rem;
-    line-height: 1.5;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.5rem;
+    letter-spacing: 0.1em;
+}
+
+.ct-modal-footer {
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.2);
     text-align: center;
+}
+
+.ct-resume {
+    font-size: 0.875rem;
+    color: #d4d4d8;
+}
+
+.ct-resume strong {
+    color: #f59e0b;
+    font-size: 1rem;
 }

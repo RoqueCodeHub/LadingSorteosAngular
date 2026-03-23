@@ -1,77 +1,133 @@
-<!-- Top Header -->
-<header class="dash-header">
+<header class="dash-header mb-8">
     <div class="header-left">
         <p class="greeting-text">{{ greeting }},</p>
-        <h1 class="user-name">{{ user?.nombre ?? 'Administrador' }}</h1>
+        <h1 class="user-name">{{ user?.nombre ?? 'Administrador VIP' }}</h1>
     </div>
     <div class="header-right">
-        <div class="user-avatar">
+        <div class="luxury-badge hidden md:flex">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span>Sistema Operativo</span>
+        </div>
+        <div class="user-avatar-gold">
             {{ (user?.nombre ?? 'A').charAt(0).toUpperCase() }}
         </div>
     </div>
 </header>
 
-<!-- Stats Grid -->
-<section class="stats-grid">
-    @for (stat of stats; track stat.label) {
-    <div class="stat-card">
-        <div class="stat-header">
-            <span class="stat-label">{{ stat.label }}</span>
-            <span class="stat-trend">{{ stat.trend }}</span>
-        </div>
-        <div class="stat-value" [style.color]="stat.color">{{ stat.value }}</div>
-        <div class="stat-bar">
-            <div class="stat-bar-fill" [style.background]="stat.color"></div>
-        </div>
+<section class="stats-grid mb-8">
+    @if (isLoading()) {
+    <div
+        class="col-span-full py-8 text-center text-amber-500 text-sm font-bold tracking-widest uppercase animate-pulse">
+        Sincronizando bóveda de datos...
+    </div>
+    } @else if (dashboardData()) {
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Total Usuarios</span></div>
+        <div class="stat-value">{{ dashboardData()!.stats.totalMiembros }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Sorteos Activos</span></div>
+        <div class="stat-value text-blue-400">{{ dashboardData()!.stats.sorteosActivos }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Total Recaudado</span></div>
+        <div class="stat-value text-amber-500">{{ dashboardData()!.stats.totalRecaudado }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Tickets Aprobados</span></div>
+        <div class="stat-value text-emerald-400">{{ dashboardData()!.stats.ticketsAprobados }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Pendientes Revisión</span></div>
+        <div class="stat-value text-yellow-400">{{ dashboardData()!.stats.ticketsPendientes }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Tickets Rechazados</span></div>
+        <div class="stat-value text-red-400">{{ dashboardData()!.stats.ticketsRechazados }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Total Ganadores</span></div>
+        <div class="stat-value text-purple-400">{{ dashboardData()!.stats.totalGanadores }}</div>
+    </div>
+
+    <div class="luxury-card stat-card group">
+        <div class="stat-header"><span class="stat-label">Mensajes Sin Leer</span></div>
+        <div class="stat-value text-pink-400">{{ dashboardData()!.stats.mensajesNuevos }}</div>
     </div>
     }
 </section>
 
-<!-- Content Grid -->
-<section class="content-grid">
+@if (errorMessage()) {
+<div class="mb-8 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3">
+    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    </svg>
+    <span class="text-sm text-red-400">{{ errorMessage() }}</span>
+</div>
+}
 
-    <!-- Recent Activity -->
-    <div class="card">
-        <h2 class="card-title">Actividad Reciente</h2>
-        <div class="activity-list">
-            @for (item of recentActivity; track item.action) {
+<section class="content-grid">
+    <div class="luxury-card p-6 min-h-[400px]">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="card-title mb-0">Crecimiento de Ingresos</h2>
+
+            <div class="flex bg-white/5 rounded-lg p-1 border border-white/10">
+                <button (click)="toggleChartMode('semanal')" [class.bg-amber-500]="chartMode() === 'semanal'"
+                    [class.text-white]="chartMode() === 'semanal'" [class.text-zinc-400]="chartMode() !== 'semanal'"
+                    class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all hover:text-white">
+                    7 Días
+                </button>
+                <button (click)="toggleChartMode('mensual')" [class.bg-amber-500]="chartMode() === 'mensual'"
+                    [class.text-white]="chartMode() === 'mensual'" [class.text-zinc-400]="chartMode() !== 'mensual'"
+                    class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all hover:text-white">
+                    7 Meses
+                </button>
+            </div>
+        </div>
+        <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+            <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line"></canvas>
+        </div>
+    </div>
+
+    <div class="luxury-card p-6">
+        <h2 class="card-title mb-6">Monitor de Operaciones</h2>
+        <div class="activity-list space-y-2">
+            @for (item of dashboardData()?.recentActivity; track item.user + item.time) {
             <div class="activity-item">
-                <div class="activity-dot" [class]="'dot-' + item.type"></div>
-                <div class="activity-info">
-                    <p class="activity-action">{{ item.action }}</p>
-                    <p class="activity-meta">{{ item.user }} · {{ item.time }}</p>
+                <div class="activity-icon">
+                    @if (item.type === 'success') {
+                    <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    } @else if (item.type === 'warning') {
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    } @else {
+                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    }
                 </div>
+                <div class="flex-1">
+                    <p class="activity-action">{{ item.action }}</p>
+                    <p class="activity-meta">Operador: {{ item.user }} • {{ item.time }}</p>
+                </div>
+            </div>
+            } @empty {
+            <div class="text-center text-zinc-500 text-sm py-8 border border-dashed border-white/10 rounded-xl">
+                Sistema inactivo. Esperando operaciones...
             </div>
             }
         </div>
     </div>
-
-    <!-- User Info Card -->
-    <div class="card">
-        <h2 class="card-title">Información de Cuenta</h2>
-        <div class="user-info-block">
-            <div class="user-info-avatar">
-                {{ (user?.nombre ?? 'A').charAt(0).toUpperCase() }}
-            </div>
-            <div class="user-info-details">
-                <p class="info-name">{{ user?.nombre }}</p>
-                <p class="info-email">{{ user?.email }}</p>
-                <div class="info-badge" [class.badge-active]="user?.activo"
-                    [class.badge-inactive]="!user?.activo">
-                    {{ user?.activo ? '● Cuenta activa' : '○ Cuenta inactiva' }}
-                </div>
-            </div>
-        </div>
-        <div class="info-meta">
-            <div class="info-meta-item">
-                <span class="meta-label">ID de usuario</span>
-                <span class="meta-value">#{{ user?.id }}</span>
-            </div>
-            <div class="info-meta-item">
-                <span class="meta-label">Miembro desde</span>
-                <span class="meta-value">{{ user?.created_at | date:'dd/MM/yyyy' }}</span>
-            </div>
-        </div>
-    </div>
-
 </section>

@@ -1,8 +1,9 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth';
+import { AuthService, LoginResponse } from '../../../core/auth/auth';
+import { environment } from '../../../../environments/environment'; // Ruta verificada según tus archivos
 
 interface SlideItem {
   image: string;
@@ -10,19 +11,26 @@ interface SlideItem {
   subtitle: string;
 }
 
+
 @Component({
   selector: 'app-login',
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login implements OnInit, OnDestroy {
+  // Inyecciones modernas con inject()
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   loginForm: FormGroup;
   showPassword = signal(false);
   isLoading = signal(false);
   currentSlide = signal(0);
   errorMessage = signal<string | null>(null);
-  private sliderInterval: ReturnType<typeof setInterval> | null = null;
+  private sliderInterval: any = null;
 
   slides: SlideItem[] = [
     {
@@ -42,11 +50,7 @@ export class Login implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router
-  ) {
+  constructor() {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
@@ -55,11 +59,13 @@ export class Login implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Limpiar sesión corrupta y redirigir si ya hay token válido
+    // 1. Verificar sesión activa al cargar
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/admin/dashboard']);
     } else {
-      this.authService.clearSession(); // elimina cualquier token inválido previo
+      // 2. Si no hay sesión válida, nos aseguramos de limpiar residuos
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
     }
     this.startSlider();
   }
@@ -69,6 +75,7 @@ export class Login implements OnInit, OnDestroy {
   }
 
   startSlider(): void {
+    this.stopSlider(); // Evita duplicar intervalos
     this.sliderInterval = setInterval(() => {
       this.currentSlide.update(v => (v + 1) % this.slides.length);
     }, 4000);
@@ -77,13 +84,11 @@ export class Login implements OnInit, OnDestroy {
   stopSlider(): void {
     if (this.sliderInterval) {
       clearInterval(this.sliderInterval);
-      this.sliderInterval = null;
     }
   }
 
   goToSlide(index: number): void {
     this.currentSlide.set(index);
-    this.stopSlider();
     this.startSlider();
   }
 
@@ -92,40 +97,49 @@ export class Login implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
+    if (this.loginForm.invalid) return;
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    const { email, password } = this.loginForm.value;
-
-    this.authService.login({ email, password }).subscribe({
-      next: () => {
+    // Enviamos las credenciales al servicio
+    this.authService.login(this.loginForm.value).subscribe({
+      next: (res: any) => {
         this.isLoading.set(false);
-        this.router.navigate(['/admin/dashboard']);
+
+        // Buscamos el token en todas sus posibles ubicaciones
+        const token = res.token || res.access_token || res.data?.token || res.data?.access_token;
+        const userData = res.user || res.data?.user;
+
+        if (token) {
+          localStorage.setItem('token', token);
+          if (userData) {
+            localStorage.setItem('user', JSON.stringify(userData));
+          }
+          console.log('¡Conexión Luxury Establecida!');
+          this.router.navigate(['/admin/dashboard']);
+        } else {
+          console.error('Respuesta recibida pero sin token:', res);
+          this.errorMessage.set('Error: Credenciales válidas pero el servidor no envió sesión.');
+        }
       },
       error: (err) => {
         this.isLoading.set(false);
-        if (err.status === 401 || err.status === 422) {
-          this.errorMessage.set('Credenciales incorrectas. Verifica tu correo y contraseña.');
-        } else if (err.status === 0) {
-          this.errorMessage.set('No se puede conectar al servidor. Verifica que el backend esté activo.');
+        if (err.status === 0) {
+          this.errorMessage.set('Servidor Laravel apagado (php artisan serve)');
         } else {
-          this.errorMessage.set('Ocurrió un error inesperado. Intenta de nuevo.');
+          this.errorMessage.set('Credenciales incorrectas.');
         }
-        console.error('Error de login:', err);
       }
     });
   }
 
-  get emailControl() {
-    return this.loginForm.get('email');
+  // Helpers para validación en el HTML
+  get emailInvalid() {
+    return this.loginForm.get('email')?.touched && this.loginForm.get('email')?.invalid;
   }
 
-  get passwordControl() {
-    return this.loginForm.get('password');
+  get passwordInvalid() {
+    return this.loginForm.get('password')?.touched && this.loginForm.get('password')?.invalid;
   }
 }
